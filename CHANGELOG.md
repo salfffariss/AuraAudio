@@ -4,6 +4,22 @@ All notable changes to AuraAudio are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] - 2026-11-22
+
+> **Pre-release bugfix & Enhanced LRC update** built on `v2.1.0` (`v2.1.0` remains published as an earlier pre-release).
+
+### Added
+- **Enhanced LRC (`<mm:ss.xx>`) active-row syllable sync (`Metadata/LyricsParser.cs`, `UI/ViewModels/LyricsViewModel.cs`, `UI/Controls/SyncedLyricsViewport.cs`):**
+  - Parses inline Enhanced LRC timestamps (`<mm:ss.xx>` and `<mm:ss:xxx>`) aligned with `[offset:±ms]`, strips raw `<...>` tags cleanly from both `Text` and `PlainText` (preserving word-boundary spaces and handling untagged leading syllables and optional closing `<mm:ss.xx>` tags), and clamps unclosed trailing syllables (`<= 1.5 s` across long gaps; `0.8 s` fallback on the final line; `0.08 s` minimum floor).
+  - Animates strictly the active vocal row (`d == 0`) via pre-allocated monochrome `<Run>` brushes whose `Opacity` interpolates smoothly from `0.42` (`OpacitySyllableUnsung`, `>= 3.47:1` contrast under `AppleMusicSpatial`) to `1.00` on `SpringAnimator`'s `165 Hz` clock with `0` steady-state WPF layout passes and `<= 0.5 px` wrap-height consistency across Full-Screen (`520 px`) and Compact (`312 px`) widths. Snaps immediately between `0.42` and `1.00` when Reduced Motion is active and restores uniform `TextBlock.Text` when advancing past the active line.
+- **Expanded interlude & Enhanced LRC tests (`LyricsParserTests.cs`, `SyncedLyricsViewportTests.cs`):** Added tests for non-fabrication on slow plain vocal gaps, `< 3.0 s` vs `>= 3.0 s` explicit blank break lines, explicit literal break markers (`...`, `. . .`, `…`, `• • •`, `···`, `•••`) without touching vocal words such as `"Entah..."`, Enhanced LRC parsing (`[offset:±ms]`, clamping, explicit closing tags), and 165 Hz zero-layout, Reduced Motion, and wrap-height verification.
+
+### Fixed
+- **Premature `. . .` interlude jumps during slow vocals (`Metadata/LyricsParser.cs`):** Removed timestamp-gap fabrication (`prevLine + min(3.0 s, gap * 0.5)`) on plain `[mm:ss.xx]` lines without end timestamps so sustained singing before a `>= 5.0 s` gap is never interrupted early. Leading intros (`0:00` -> first line `>= 5.0 s`) remain active (`HasIntroGap`), explicit blank `[mm:ss.xx]` break lines render as 3-dot progress only when actual silence to the next event is `>= 3.0 s`, and explicit literal break markers (`...`, `. . .`, `…`, `• • •`, `···`, `•••`) render as 3-dot progress at the author's exact timestamp without emitting adjacent duplicate markers.
+
+### Changed
+- **Version & installer metadata (`AuraAudio.csproj`, `MainWindow.xaml`, `MiniPlayerWindow.xaml`, `SettingsViewModel.cs`, `installer/AuraAudio.iss`, `RuntimePixelPurityTests.cs`):** Updated version metadata to `2.1.1` while keeping Inno Setup `AppId` (`{7B6D9A3F-4E21-4C8B-9F1A-3D8E6A2C5109}`) identical to `v2.0.3` and `v2.1.0` for in-place upgrades.
+
 ## [2.1.0] - 2026-11-22
 
 ### Added
