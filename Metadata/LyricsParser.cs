@@ -18,7 +18,13 @@ public enum LyricsSourceKind
     PlainText
 }
 
-public sealed record ParsedLyricsLine(TimeSpan Timestamp, string Text, bool IsInstrumentalGap);
+public sealed record LyricsSyllable(TimeSpan Start, TimeSpan End, string Text);
+
+public sealed record ParsedLyricsLine(
+    TimeSpan Timestamp,
+    string Text,
+    bool IsInstrumentalGap,
+    IReadOnlyList<LyricsSyllable>? Syllables = null);
 
 public sealed record ParsedLyricsResult(
     LyricsSourceKind Source,
@@ -50,10 +56,51 @@ public static class LyricsParser
 {
     public const string InstrumentalBreakGlyph = "• • •";
     public static readonly TimeSpan InstrumentalGapThreshold = TimeSpan.FromSeconds(5.0);
+    public static readonly TimeSpan ExplicitBlankGapThreshold = TimeSpan.FromSeconds(3.0);
+    public static readonly TimeSpan MaxOpenLastSyllableDuration = TimeSpan.FromSeconds(1.5);
+    public static readonly TimeSpan MinSyllableDuration = TimeSpan.FromSeconds(0.08);
+    public static readonly TimeSpan DefaultFinalLineLastSyllableDuration = TimeSpan.FromSeconds(0.8);
 
     private static readonly Regex TimestampRegex = new(
         @"\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]",
         RegexOptions.Compiled);
+
+    private static readonly Regex EnhancedTimestampRegex = new(
+        @"<(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?>",
+        RegexOptions.Compiled);
+
+    private static bool IsExplicitInstrumentalMarkerText(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
+        return text.Trim() switch
+        {
+            "..." or ". . ." or "…" or "• • •" or "···" or "•••" => true,
+            _ => false
+        };
+    }
+
+    private readonly record struct RawSyllableToken(
+        TimeSpan? Start,
+        TimeSpan? ExplicitEndHint,
+        string Text);
+
+    private readonly record struct RawLrcEntry(
+        TimeSpan Timestamp,
+        string Text,
+        int FileOrder,
+        IReadOnlyList<RawSyllableToken>? RawSyllables,
+        TimeSpan? LineExplicitEndHint);
+
+    private readonly record struct IntermediateLyricsLine(
+        TimeSpan Timestamp,
+        string Text,
+        bool IsInstrumentalGap,
+        IReadOnlyList<RawSyllableToken>? RawSyllables,
+        TimeSpan? LineExplicitEndHint);
 
     private static readonly Regex OffsetTagRegex = new(
         @"^\[offset:\s*([+-]?\d+)\s*\]$",
@@ -275,7 +322,7 @@ public static class LyricsParser
 
         long offsetMs = 0;
         string? lrcAuthor = null;
-        var rawEntries = new List<(TimeSpan Timestamp, string Text, int FileOrder)>();
+        var rawEntries = new List<RawLrcEntry>();
 
         string[] lines = content.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
         int order = 0;
@@ -314,13 +361,20 @@ public static class LyricsParser
                 continue;
             }
 
-            string lyricText = TimestampRegex.Replace(trimmed, string.Empty).Trim();
+            string rawBody = TimestampRegex.Replace(trimmed, string.Empty).Trim();
+            var (lyricText, rawSyllables, lineExplicitEndHint) = ParseEnhancedBody(rawBody);
+            bool attachSyllables = timestampMatches.Count == 1 && rawSyllables is { Count: > 0 };
 
             foreach (Match m in timestampMatches)
             {
                 if (TryParseTimestampMatch(m, out TimeSpan ts))
                 {
-                    rawEntries.Add((ts, lyricText, order++));
+                    rawEntries.Add(new RawLrcEntry(
+                        ts,
+                        lyricText,
+                        order++,
+                        attachSyllables ? rawSyllables : null,
+                        attachSyllables ? lineExplicitEndHint : null));
                 }
             }
         }
@@ -333,15 +387,35 @@ public static class LyricsParser
         // Standard LRC offset convention: positive [offset:+500] speeds lyrics up (timestamp - 500ms);
         // negative [offset:-500] delays lyrics (timestamp + 500ms). Clamped at TimeSpan.Zero.
         TimeSpan offsetShift = TimeSpan.FromMilliseconds(offsetMs);
-        var adjusted = new List<(TimeSpan Timestamp, string Text, int FileOrder)>(rawEntries.Count);
+        var adjusted = new List<RawLrcEntry>(rawEntries.Count);
         foreach (var entry in rawEntries)
         {
-            TimeSpan shifted = entry.Timestamp - offsetShift;
-            if (shifted < TimeSpan.Zero)
+            TimeSpan shiftedLineTs = ShiftTimestamp(entry.Timestamp, offsetShift);
+            IReadOnlyList<RawSyllableToken>? shiftedSyllables = null;
+            if (entry.RawSyllables is { Count: > 0 })
             {
-                shifted = TimeSpan.Zero;
+                var list = new List<RawSyllableToken>(entry.RawSyllables.Count);
+                for (int i = 0; i < entry.RawSyllables.Count; i++)
+                {
+                    var tok = entry.RawSyllables[i];
+                    list.Add(new RawSyllableToken(
+                        tok.Start.HasValue ? ShiftTimestamp(tok.Start.Value, offsetShift) : null,
+                        tok.ExplicitEndHint.HasValue ? ShiftTimestamp(tok.ExplicitEndHint.Value, offsetShift) : null,
+                        tok.Text));
+                }
+                shiftedSyllables = list;
             }
-            adjusted.Add((shifted, entry.Text, entry.FileOrder));
+
+            TimeSpan? shiftedEndHint = entry.LineExplicitEndHint.HasValue
+                ? ShiftTimestamp(entry.LineExplicitEndHint.Value, offsetShift)
+                : null;
+
+            adjusted.Add(new RawLrcEntry(
+                shiftedLineTs,
+                entry.Text,
+                entry.FileOrder,
+                shiftedSyllables,
+                shiftedEndHint));
         }
 
         // Sort chronologically, preserving file order for identical timestamps
@@ -399,13 +473,13 @@ public static class LyricsParser
             return null;
         }
 
-        var entries = new List<(TimeSpan Timestamp, string Text, int FileOrder)>(selected.Text.Length);
+        var entries = new List<RawLrcEntry>(selected.Text.Length);
         int order = 0;
         foreach (var item in selected.Text)
         {
             TimeSpan ts = TimeSpan.FromMilliseconds(Math.Max(0, item.Time));
             string cleaned = (item.Text ?? string.Empty).Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ').Trim();
-            entries.Add((ts, cleaned, order++));
+            entries.Add(new RawLrcEntry(ts, cleaned, order++, RawSyllables: null, LineExplicitEndHint: null));
         }
 
         entries.Sort((a, b) =>
@@ -433,11 +507,11 @@ public static class LyricsParser
     }
 
     private static List<ParsedLyricsLine> BuildLinesWithInstrumentalGaps(
-        List<(TimeSpan Timestamp, string Text, int FileOrder)> sortedEntries)
+        List<RawLrcEntry> sortedEntries)
     {
-        var result = new List<ParsedLyricsLine>(sortedEntries.Count + 4);
-        TimeSpan? pendingExplicitBreakTimestamp = null;
-        TimeSpan? lastLyricTimestamp = null;
+        var intermediate = new List<IntermediateLyricsLine>(sortedEntries.Count + 4);
+        TimeSpan? pendingExplicitBlankTimestamp = null;
+        TimeSpan? lastVocalTimestamp = null;
 
         for (int i = 0; i < sortedEntries.Count; i++)
         {
@@ -445,42 +519,286 @@ public static class LyricsParser
 
             if (string.IsNullOrWhiteSpace(entry.Text))
             {
-                // Remember explicit blank timestamp lines (used by LRC authors to mark instrumental breaks)
-                if (lastLyricTimestamp.HasValue && !pendingExplicitBreakTimestamp.HasValue)
+                // Remember explicit blank timestamp lines after a vocal line (actual silence checked below)
+                if (lastVocalTimestamp.HasValue && !pendingExplicitBlankTimestamp.HasValue)
                 {
-                    pendingExplicitBreakTimestamp = entry.Timestamp;
+                    pendingExplicitBlankTimestamp = entry.Timestamp;
                 }
                 continue;
             }
 
-            if (lastLyricTimestamp.HasValue)
+            if (IsExplicitInstrumentalMarkerText(entry.Text))
             {
-                TimeSpan gap = entry.Timestamp - lastLyricTimestamp.Value;
-                if (gap >= InstrumentalGapThreshold)
+                pendingExplicitBlankTimestamp = null;
+                if (intermediate.Count == 0 || !intermediate[^1].IsInstrumentalGap)
                 {
-                    TimeSpan breakTs;
-                    if (pendingExplicitBreakTimestamp.HasValue &&
-                        pendingExplicitBreakTimestamp.Value > lastLyricTimestamp.Value &&
-                        pendingExplicitBreakTimestamp.Value < entry.Timestamp)
-                    {
-                        breakTs = pendingExplicitBreakTimestamp.Value;
-                    }
-                    else
-                    {
-                        double offsetSec = Math.Min(3.0, gap.TotalSeconds * 0.5);
-                        breakTs = lastLyricTimestamp.Value + TimeSpan.FromSeconds(offsetSec);
-                    }
+                    intermediate.Add(new IntermediateLyricsLine(
+                        entry.Timestamp,
+                        InstrumentalBreakGlyph,
+                        IsInstrumentalGap: true,
+                        RawSyllables: null,
+                        LineExplicitEndHint: null));
+                }
+                continue;
+            }
 
-                    result.Add(new ParsedLyricsLine(breakTs, InstrumentalBreakGlyph, IsInstrumentalGap: true));
+            if (pendingExplicitBlankTimestamp.HasValue &&
+                lastVocalTimestamp.HasValue &&
+                pendingExplicitBlankTimestamp.Value > lastVocalTimestamp.Value &&
+                pendingExplicitBlankTimestamp.Value < entry.Timestamp)
+            {
+                TimeSpan explicitSilence = entry.Timestamp - pendingExplicitBlankTimestamp.Value;
+                if (explicitSilence >= ExplicitBlankGapThreshold &&
+                    (intermediate.Count == 0 || !intermediate[^1].IsInstrumentalGap))
+                {
+                    intermediate.Add(new IntermediateLyricsLine(
+                        pendingExplicitBlankTimestamp.Value,
+                        InstrumentalBreakGlyph,
+                        IsInstrumentalGap: true,
+                        RawSyllables: null,
+                        LineExplicitEndHint: null));
                 }
             }
 
-            pendingExplicitBreakTimestamp = null;
-            result.Add(new ParsedLyricsLine(entry.Timestamp, entry.Text, IsInstrumentalGap: false));
-            lastLyricTimestamp = entry.Timestamp;
+            pendingExplicitBlankTimestamp = null;
+            intermediate.Add(new IntermediateLyricsLine(
+                entry.Timestamp,
+                entry.Text,
+                IsInstrumentalGap: false,
+                entry.RawSyllables,
+                entry.LineExplicitEndHint));
+            lastVocalTimestamp = entry.Timestamp;
+        }
+
+        // Pass 2: resolve Enhanced LRC syllable end timestamps against adjacent events
+        var result = new List<ParsedLyricsLine>(intermediate.Count);
+        for (int i = 0; i < intermediate.Count; i++)
+        {
+            var item = intermediate[i];
+            IReadOnlyList<LyricsSyllable>? resolvedSyllables = null;
+            if (!item.IsInstrumentalGap && item.RawSyllables is { Count: > 0 })
+            {
+                TimeSpan? nextEventTs = i + 1 < intermediate.Count ? intermediate[i + 1].Timestamp : null;
+                resolvedSyllables = ResolveSyllables(
+                    item.RawSyllables,
+                    item.Timestamp,
+                    nextEventTs,
+                    item.LineExplicitEndHint);
+            }
+
+            result.Add(new ParsedLyricsLine(
+                item.Timestamp,
+                item.Text,
+                item.IsInstrumentalGap,
+                resolvedSyllables));
         }
 
         return result;
+    }
+
+    private static (string CleanText, IReadOnlyList<RawSyllableToken>? RawSyllables, TimeSpan? LineExplicitEndHint) ParseEnhancedBody(string rawBody)
+    {
+        var matches = EnhancedTimestampRegex.Matches(rawBody);
+        if (matches.Count == 0)
+        {
+            return (rawBody, null, null);
+        }
+
+        string cleanText = EnhancedTimestampRegex.Replace(rawBody, string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(cleanText) || IsExplicitInstrumentalMarkerText(cleanText))
+        {
+            return (cleanText, null, null);
+        }
+
+        var tokens = new List<RawSyllableToken>(matches.Count + 1);
+        TimeSpan? lineExplicitEndHint = null;
+
+        int firstIndex = matches[0].Index;
+        if (firstIndex > 0)
+        {
+            string leading = rawBody.Substring(0, firstIndex).TrimStart();
+            if (leading.Length > 0)
+            {
+                tokens.Add(new RawSyllableToken(Start: null, ExplicitEndHint: null, Text: leading));
+            }
+        }
+
+        for (int i = 0; i < matches.Count; i++)
+        {
+            Match m = matches[i];
+            if (!TryParseTimestampMatch(m, out TimeSpan tagTs))
+            {
+                continue;
+            }
+
+            int segStart = m.Index + m.Length;
+            int segEnd = i + 1 < matches.Count ? matches[i + 1].Index : rawBody.Length;
+            string seg = rawBody.Substring(segStart, segEnd - segStart);
+
+            if (tokens.Count == 0)
+            {
+                seg = seg.TrimStart();
+            }
+
+            if (i == matches.Count - 1)
+            {
+                seg = seg.TrimEnd();
+            }
+
+            if (seg.Length == 0)
+            {
+                if (i == matches.Count - 1)
+                {
+                    lineExplicitEndHint = tagTs;
+                }
+                else if (tokens.Count > 0)
+                {
+                    var prev = tokens[^1];
+                    if (!prev.ExplicitEndHint.HasValue)
+                    {
+                        tokens[^1] = prev with { ExplicitEndHint = tagTs };
+                    }
+                }
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(seg))
+            {
+                if (tokens.Count > 0)
+                {
+                    var prev = tokens[^1];
+                    tokens[^1] = prev with
+                    {
+                        Text = prev.Text + seg,
+                        ExplicitEndHint = prev.ExplicitEndHint ?? tagTs
+                    };
+                }
+                continue;
+            }
+
+            tokens.Add(new RawSyllableToken(Start: tagTs, ExplicitEndHint: null, Text: seg));
+        }
+
+        if (tokens.Count == 0)
+        {
+            return (cleanText, null, null);
+        }
+
+        var lastToken = tokens[^1];
+        string trimmedLast = lastToken.Text.TrimEnd();
+        if (trimmedLast.Length == 0)
+        {
+            tokens.RemoveAt(tokens.Count - 1);
+            if (tokens.Count == 0)
+            {
+                return (cleanText, null, null);
+            }
+        }
+        else if (trimmedLast.Length != lastToken.Text.Length)
+        {
+            tokens[^1] = lastToken with { Text = trimmedLast };
+        }
+
+        return (cleanText, tokens, lineExplicitEndHint);
+    }
+
+    private static IReadOnlyList<LyricsSyllable> ResolveSyllables(
+        IReadOnlyList<RawSyllableToken> rawTokens,
+        TimeSpan lineTimestamp,
+        TimeSpan? nextEventTimestamp,
+        TimeSpan? lineExplicitEndHint)
+    {
+        var resolved = new List<LyricsSyllable>(rawTokens.Count);
+        TimeSpan prevStart = lineTimestamp;
+
+        for (int i = 0; i < rawTokens.Count; i++)
+        {
+            RawSyllableToken tok = rawTokens[i];
+            TimeSpan start = tok.Start ?? lineTimestamp;
+            if (start < lineTimestamp)
+            {
+                start = lineTimestamp;
+            }
+            if (i > 0 && start < prevStart)
+            {
+                start = prevStart;
+            }
+
+            TimeSpan end;
+            if (i + 1 < rawTokens.Count)
+            {
+                TimeSpan nextStart = rawTokens[i + 1].Start ?? start;
+                if (nextStart < start)
+                {
+                    nextStart = start;
+                }
+
+                TimeSpan candidateEnd = tok.ExplicitEndHint.HasValue && tok.ExplicitEndHint.Value <= nextStart
+                    ? tok.ExplicitEndHint.Value
+                    : nextStart;
+                end = candidateEnd >= start + MinSyllableDuration
+                    ? candidateEnd
+                    : start + MinSyllableDuration;
+            }
+            else
+            {
+                TimeSpan? explicitEnd = tok.ExplicitEndHint ?? lineExplicitEndHint;
+                if (explicitEnd.HasValue && explicitEnd.Value > start)
+                {
+                    TimeSpan explicitDur = explicitEnd.Value - start;
+                    if (nextEventTimestamp.HasValue && nextEventTimestamp.Value > start)
+                    {
+                        TimeSpan maxAllowed = nextEventTimestamp.Value - start;
+                        if (explicitDur > maxAllowed)
+                        {
+                            explicitDur = maxAllowed;
+                        }
+                    }
+
+                    end = explicitDur >= MinSyllableDuration
+                        ? start + explicitDur
+                        : start + MinSyllableDuration;
+                }
+                else if (nextEventTimestamp.HasValue)
+                {
+                    TimeSpan available = nextEventTimestamp.Value - start;
+                    TimeSpan dur;
+                    if (available <= TimeSpan.Zero)
+                    {
+                        dur = MinSyllableDuration;
+                    }
+                    else if (available > MaxOpenLastSyllableDuration)
+                    {
+                        dur = MaxOpenLastSyllableDuration;
+                    }
+                    else if (available < MinSyllableDuration)
+                    {
+                        dur = MinSyllableDuration;
+                    }
+                    else
+                    {
+                        dur = available;
+                    }
+
+                    end = start + dur;
+                }
+                else
+                {
+                    end = start + DefaultFinalLineLastSyllableDuration;
+                }
+            }
+
+            resolved.Add(new LyricsSyllable(start, end, tok.Text));
+            prevStart = start;
+        }
+
+        return resolved;
+    }
+
+    private static TimeSpan ShiftTimestamp(TimeSpan timestamp, TimeSpan offsetShift)
+    {
+        TimeSpan shifted = timestamp - offsetShift;
+        return shifted < TimeSpan.Zero ? TimeSpan.Zero : shifted;
     }
 
     private static bool TryParseTimestampMatch(Match match, out TimeSpan timestamp)
