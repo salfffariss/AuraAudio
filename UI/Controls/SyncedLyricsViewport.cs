@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -41,6 +42,7 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
     public const double OpacityFar = 0.40;
     public const double OpacityHover = 0.82;
     public const double OpacityDotUnfilled = 0.42;
+    public const double OpacitySyllableUnsung = 0.42;
 
     public const double ScaleActive = 1.00;
     public const double ScaleAdjacent = 0.93;
@@ -102,6 +104,11 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
         public double AppliedDot3Scale = double.NaN;
         public bool AppliedPillHighlighted;
         public bool AppliedOnScreen;
+
+        public bool HasSyllableRuns;
+        public int BoundSyllableLineIndex = -1;
+        public readonly List<SolidColorBrush?> SyllableBrushes = new();
+        public readonly List<double> AppliedSyllableOpacities = new();
     }
 
     private readonly Canvas _canvas;
@@ -135,6 +142,7 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
     private double _externalTestPlaybackOffsetSeconds;
     private double _lastActiveInterludeProgress;
     private (double D1, double D2, double D3) _lastActiveInterludeDotOpacities;
+    private double[] _lastActiveSyllableOpacities = Array.Empty<double>();
 
     private FontFamily _displayFontFamily = new("Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI");
     private Brush _lyricsInkBrush = Brushes.Transparent;
@@ -195,6 +203,25 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
     internal double TotalExtent => _totalExtent;
     internal double LastActiveInterludeProgressForTest => _lastActiveInterludeProgress;
     internal (double D1, double D2, double D3) LastActiveInterludeDotOpacitiesForTest => _lastActiveInterludeDotOpacities;
+    internal IReadOnlyList<double> LastActiveSyllableOpacitiesForTest => _lastActiveSyllableOpacities;
+
+    internal (bool IsBound, bool HasSyllableRuns, int InlineCount, double ContainerActualHeight, double MeasuredRowHeight) InspectLogicalRowForTest(int logicalIndex)
+    {
+        if (logicalIndex < 0 || logicalIndex >= _logicalCount || logicalIndex >= _logicalToSlot.Length)
+        {
+            return (false, false, 0, 0.0, 0.0);
+        }
+
+        int slotIdx = _logicalToSlot[logicalIndex];
+        double measuredH = logicalIndex < _rowHeight.Length ? _rowHeight[logicalIndex] : 0.0;
+        if (slotIdx < 0)
+        {
+            return (false, false, 0, 0.0, measuredH);
+        }
+
+        var slot = _pool[slotIdx];
+        return (true, slot.HasSyllableRuns, slot.TextBlock.Inlines.Count, slot.Container.ActualHeight, measuredH);
+    }
 
     internal int RealizedRowCount
     {
@@ -459,6 +486,15 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
             UpdateActiveInterludeVisuals();
             EnsureTickerIfNeeded();
         }
+        else if (IsActiveRowEnhanced())
+        {
+            UpdateActiveSyllableVisuals();
+            EnsureTickerIfNeeded();
+        }
+        else
+        {
+            _lastActiveSyllableOpacities = Array.Empty<double>();
+        }
     }
 
     private void ResolveResources()
@@ -635,6 +671,14 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
         {
             UpdateActiveInterludeVisuals();
         }
+        else if (IsActiveRowEnhanced())
+        {
+            UpdateActiveSyllableVisuals();
+        }
+        else
+        {
+            _lastActiveSyllableOpacities = Array.Empty<double>();
+        }
 
         if (snapImmediate)
         {
@@ -654,7 +698,9 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
             slot.LogicalIndex = -1;
             slot.Container.Visibility = Visibility.Collapsed;
             slot.Button.IsTabStop = false;
+            ClearSlotSyllableRuns(slot);
         }
+        _lastActiveSyllableOpacities = Array.Empty<double>();
     }
 
     private void EnsurePoolSize(int count)
@@ -841,6 +887,7 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
             slot.Dot3.Width = dotSize;
             slot.Dot3.Height = dotSize;
             slot.Dot3.Fill = _lyricsInkBrush;
+            ApplySlotSyllableInkColor(slot);
         }
     }
 
@@ -919,12 +966,47 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
             }
         }
 
+        if (prevActive >= 0 && prevActive != nextActive && prevActive < _logicalToSlot.Length)
+        {
+            int prevSlotIdx = _logicalToSlot[prevActive];
+            if (prevSlotIdx >= 0 && !_pool[prevSlotIdx].IsGapBound)
+            {
+                var prevLine = GetSourceLine(prevActive);
+                if (prevLine != null)
+                {
+                    SyncSlotTextMode(_pool[prevSlotIdx], prevLine, isActiveEnhanced: false);
+                }
+            }
+        }
+
         EnsureVisibleSlotsBound(snapNewlyBound: immediate || SpringAnimator.IsReducedMotion);
+
+        if (nextActive >= 0 && nextActive < _logicalToSlot.Length)
+        {
+            int activeSlotIdx = _logicalToSlot[nextActive];
+            if (activeSlotIdx >= 0 && !_pool[activeSlotIdx].IsGapBound)
+            {
+                var nextLine = GetSourceLine(nextActive);
+                if (nextLine != null)
+                {
+                    SyncSlotTextMode(_pool[activeSlotIdx], nextLine, isActiveEnhanced: nextLine.HasSyllables);
+                }
+            }
+        }
+
         ApplyAllSlotTransforms(updateTabStops: true);
 
         if (IsActiveRowInterlude())
         {
             UpdateActiveInterludeVisuals();
+        }
+        else if (IsActiveRowEnhanced())
+        {
+            UpdateActiveSyllableVisuals();
+        }
+        else
+        {
+            _lastActiveSyllableOpacities = Array.Empty<double>();
         }
 
         EnsureTickerIfNeeded();
@@ -1108,6 +1190,7 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
 
         if (isGap)
         {
+            ClearSlotSyllableRuns(slot);
             slot.Button.Visibility = Visibility.Collapsed;
             slot.Button.IsTabStop = false;
             slot.Button.Focusable = false;
@@ -1124,11 +1207,7 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
             slot.Button.Visibility = Visibility.Visible;
             slot.Button.Focusable = true;
             slot.Container.Height = double.NaN;
-            string displayText = string.IsNullOrEmpty(line.Text) ? " " : line.Text;
-            if (!string.Equals(slot.TextBlock.Text, displayText, StringComparison.Ordinal))
-            {
-                slot.TextBlock.Text = displayText;
-            }
+            SyncSlotTextMode(slot, line, isActiveEnhanced: logicalIndex == _activeLogicalIndex && line.HasSyllables);
             slot.Button.ToolTip = line.TimestampText;
             AutomationProperties.SetName(slot.Button, line.Text);
             KeyboardNavigation.SetTabIndex(slot.Button, logicalIndex);
@@ -1245,6 +1324,200 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
         }
     }
 
+    private TimeSpan ComputeInterpolatedPlaybackPosition()
+    {
+        if (_lyrics == null) return TimeSpan.Zero;
+        TimeSpan pos = _lyrics.PlaybackPositionAnchor;
+        if (_lyrics.IsPlaybackActive)
+        {
+            if (SpringAnimator.UseExternalClockForTest)
+            {
+                pos += TimeSpan.FromSeconds(_externalTestPlaybackOffsetSeconds);
+            }
+            else if (_lyrics.PlaybackAnchorTicks > 0)
+            {
+                double elapsedSec = (double)(Stopwatch.GetTimestamp() - _lyrics.PlaybackAnchorTicks) / Stopwatch.Frequency;
+                if (elapsedSec > 0.0 && elapsedSec < 2.0)
+                {
+                    pos += TimeSpan.FromSeconds(elapsedSec);
+                }
+            }
+        }
+        return pos;
+    }
+
+    private bool IsActiveRowEnhanced()
+    {
+        if (_lyrics == null || !_lyrics.IsSynced || _activeLogicalIndex < 0 || _activeLogicalIndex >= _logicalCount)
+        {
+            return false;
+        }
+        if (IsLogicalRowGap(_activeLogicalIndex))
+        {
+            return false;
+        }
+        var line = GetSourceLine(_activeLogicalIndex);
+        return line != null && line.HasSyllables;
+    }
+
+    private bool HasPendingSyllables()
+    {
+        if (_lyrics == null || !IsActiveRowEnhanced()) return false;
+        var line = GetSourceLine(_activeLogicalIndex);
+        if (line?.Syllables == null || line.Syllables.Count == 0) return false;
+
+        TimeSpan pos = ComputeInterpolatedPlaybackPosition();
+        var last = line.Syllables[^1];
+        TimeSpan completionTarget = SpringAnimator.IsReducedMotion ? last.Start : last.End;
+        return pos < completionTarget;
+    }
+
+    private static void ClearSlotSyllableRuns(RowSlot slot)
+    {
+        if (slot.HasSyllableRuns)
+        {
+            slot.TextBlock.Inlines.Clear();
+            slot.SyllableBrushes.Clear();
+            slot.AppliedSyllableOpacities.Clear();
+            slot.HasSyllableRuns = false;
+        }
+        slot.BoundSyllableLineIndex = -1;
+    }
+
+    private void ApplySlotSyllableInkColor(RowSlot slot)
+    {
+        if (!slot.HasSyllableRuns || _lyricsInkBrush is not SolidColorBrush scb) return;
+        Color inkColor = scb.Color;
+        for (int i = 0; i < slot.SyllableBrushes.Count; i++)
+        {
+            var b = slot.SyllableBrushes[i];
+            if (b != null)
+            {
+                b.Color = inkColor;
+            }
+        }
+    }
+
+    private void SyncSlotTextMode(RowSlot slot, LyricsLineItem line, bool isActiveEnhanced)
+    {
+        if (isActiveEnhanced && line.HasSyllables)
+        {
+            if (slot.HasSyllableRuns && slot.BoundSyllableLineIndex == line.Index)
+            {
+                return;
+            }
+
+            slot.TextBlock.Inlines.Clear();
+            slot.SyllableBrushes.Clear();
+            slot.AppliedSyllableOpacities.Clear();
+
+            var syllables = line.Syllables!;
+            Color? inkColor = (_lyricsInkBrush as SolidColorBrush)?.Color;
+            for (int i = 0; i < syllables.Count; i++)
+            {
+                Brush runBrush = inkColor.HasValue
+                    ? new SolidColorBrush(inkColor.Value) { Opacity = OpacitySyllableUnsung }
+                    : _lyricsInkBrush;
+                var run = new Run(syllables[i].Text)
+                {
+                    Foreground = runBrush
+                };
+                slot.TextBlock.Inlines.Add(run);
+                slot.SyllableBrushes.Add(runBrush as SolidColorBrush);
+                slot.AppliedSyllableOpacities.Add(OpacitySyllableUnsung);
+            }
+
+            slot.HasSyllableRuns = true;
+            slot.BoundSyllableLineIndex = line.Index;
+            return;
+        }
+
+        ClearSlotSyllableRuns(slot);
+        string displayText = string.IsNullOrEmpty(line.Text) ? " " : line.Text;
+        if (!string.Equals(slot.TextBlock.Text, displayText, StringComparison.Ordinal))
+        {
+            slot.TextBlock.Text = displayText;
+        }
+    }
+
+    private bool UpdateActiveSyllableVisuals()
+    {
+        if (_lyrics == null || !IsActiveRowEnhanced())
+        {
+            _lastActiveSyllableOpacities = Array.Empty<double>();
+            return false;
+        }
+
+        int slotIdx = _logicalToSlot[_activeLogicalIndex];
+        if (slotIdx < 0)
+        {
+            return false;
+        }
+
+        var slot = _pool[slotIdx];
+        var line = GetSourceLine(_activeLogicalIndex);
+        if (line?.Syllables == null || line.Syllables.Count == 0)
+        {
+            _lastActiveSyllableOpacities = Array.Empty<double>();
+            return false;
+        }
+
+        SyncSlotTextMode(slot, line, isActiveEnhanced: true);
+
+        TimeSpan pos = ComputeInterpolatedPlaybackPosition();
+        var syllables = line.Syllables;
+        int count = Math.Min(syllables.Count, slot.SyllableBrushes.Count);
+        bool reducedMotion = SpringAnimator.IsReducedMotion;
+        bool anyRemaining = false;
+
+        double[] snapshot = _lastActiveSyllableOpacities.Length == count
+            ? _lastActiveSyllableOpacities
+            : new double[count];
+
+        for (int i = 0; i < count; i++)
+        {
+            var syl = syllables[i];
+            double op;
+            if (reducedMotion)
+            {
+                op = pos >= syl.Start ? 1.0 : OpacitySyllableUnsung;
+            }
+            else if (pos <= syl.Start)
+            {
+                op = OpacitySyllableUnsung;
+            }
+            else if (pos >= syl.End)
+            {
+                op = 1.0;
+            }
+            else
+            {
+                double span = (syl.End - syl.Start).TotalSeconds;
+                double p = span > 0.001
+                    ? Math.Clamp((pos - syl.Start).TotalSeconds / span, 0.0, 1.0)
+                    : 1.0;
+                op = OpacitySyllableUnsung + ((1.0 - OpacitySyllableUnsung) * p);
+            }
+
+            if (op < 1.0 - 1e-4)
+            {
+                anyRemaining = true;
+            }
+
+            snapshot[i] = op;
+
+            var brush = slot.SyllableBrushes[i];
+            if (brush != null && (i >= slot.AppliedSyllableOpacities.Count || Math.Abs(op - slot.AppliedSyllableOpacities[i]) > 1e-4))
+            {
+                brush.Opacity = op;
+                slot.AppliedSyllableOpacities[i] = op;
+            }
+        }
+
+        _lastActiveSyllableOpacities = snapshot;
+        return anyRemaining;
+    }
+
     private void UpdateActiveInterludeVisuals()
     {
         if (_lyrics == null || !IsActiveRowInterlude()) return;
@@ -1267,22 +1540,7 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
             duration = line.Duration;
         }
 
-        TimeSpan pos = _lyrics.PlaybackPositionAnchor;
-        if (_lyrics.IsPlaybackActive)
-        {
-            if (SpringAnimator.UseExternalClockForTest)
-            {
-                pos += TimeSpan.FromSeconds(_externalTestPlaybackOffsetSeconds);
-            }
-            else if (_lyrics.PlaybackAnchorTicks > 0)
-            {
-                double elapsedSec = (double)(Stopwatch.GetTimestamp() - _lyrics.PlaybackAnchorTicks) / Stopwatch.Frequency;
-                if (elapsedSec > 0.0 && elapsedSec < 2.0)
-                {
-                    pos += TimeSpan.FromSeconds(elapsedSec);
-                }
-            }
-        }
+        TimeSpan pos = ComputeInterpolatedPlaybackPosition();
 
         double p = duration.TotalSeconds > 0.01
             ? Math.Clamp((pos - start).TotalSeconds / duration.TotalSeconds, 0.0, 1.0)
@@ -1366,6 +1624,14 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
         {
             UpdateActiveInterludeVisuals();
         }
+        else if (IsActiveRowEnhanced())
+        {
+            UpdateActiveSyllableVisuals();
+        }
+        else
+        {
+            _lastActiveSyllableOpacities = Array.Empty<double>();
+        }
         EnsureTickerIfNeeded();
     }
 
@@ -1390,6 +1656,11 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
         }
 
         if (IsActiveRowInterlude() && _lyrics.IsPlaybackActive)
+        {
+            return true;
+        }
+
+        if (IsActiveRowEnhanced() && _lyrics.IsPlaybackActive && HasPendingSyllables())
         {
             return true;
         }
@@ -1540,20 +1811,28 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
 
         ApplyAllSlotTransforms(updateTabStops: true);
 
-        // 3. 3-dot progress interlude smooth fill + subtle breathing
-        if (IsActiveRowInterlude() && _lyrics.IsPlaybackActive)
+        // 3. 3-dot progress interlude smooth fill + subtle breathing, or active Enhanced LRC syllable sync
+        if ((IsActiveRowInterlude() || IsActiveRowEnhanced()) && _lyrics.IsPlaybackActive)
         {
             if (SpringAnimator.UseExternalClockForTest)
             {
                 _externalTestPlaybackOffsetSeconds += dtSeconds;
             }
-            _interludeBreathPhase += dtSeconds * (2.0 * Math.PI * 0.75);
-            if (_interludeBreathPhase > 2.0 * Math.PI)
+
+            if (IsActiveRowInterlude())
             {
-                _interludeBreathPhase -= 2.0 * Math.PI;
+                _interludeBreathPhase += dtSeconds * (2.0 * Math.PI * 0.75);
+                if (_interludeBreathPhase > 2.0 * Math.PI)
+                {
+                    _interludeBreathPhase -= 2.0 * Math.PI;
+                }
+                UpdateActiveInterludeVisuals();
+                anyActive = true;
             }
-            UpdateActiveInterludeVisuals();
-            anyActive = true;
+            else if (UpdateActiveSyllableVisuals())
+            {
+                anyActive = true;
+            }
         }
 
         if (!anyActive)
