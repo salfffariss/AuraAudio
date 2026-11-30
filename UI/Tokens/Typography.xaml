@@ -119,4 +119,17 @@
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     </Style>
 
+    <Style x:Key="Text.TabularMonoValue" TargetType="TextBlock" BasedOn="{StaticResource Text.TabularMono}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="18" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+
+    <Style x:Key="Text.TabularMonoBadge" TargetType="TextBlock" BasedOn="{StaticResource Text.TabularMono}">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="LineHeight" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+
 </ResourceDictionary>

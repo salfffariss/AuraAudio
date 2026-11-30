@@ -32,9 +32,7 @@
                           PreviewMouseLeftButtonDown="Draggable_PreviewMouseLeftButtonDown"
                           MouseMove="AlbumHeroArt_MouseMove">
                         <Border CornerRadius="{StaticResource Radius.HeroArt}"
-                                Background="{StaticResource Brush.Surface}"
-                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                BorderThickness="1">
+                                Background="{StaticResource Brush.Surface}">
                             <Path Width="56" Height="56" Stretch="Uniform"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                   Stroke="{StaticResource Brush.Icon.Muted}"
@@ -42,9 +40,7 @@
                                   Data="M8,22 A3.5,3.5 0 1 1 1,22 A3.5,3.5 0 1 1 8,22 M8,22 L8,4 L24,1.5 L24,19.5 M24,19.5 A3.5,3.5 0 1 1 17,19.5 A3.5,3.5 0 1 1 24,19.5" />
                         </Border>
                         <Border CornerRadius="{StaticResource Radius.HeroArt}"
-                                RenderOptions.BitmapScalingMode="HighQuality"
-                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                BorderThickness="1">
+                                RenderOptions.BitmapScalingMode="HighQuality">
                             <Border.Background>
                                 <ImageBrush Stretch="UniformToFill"
                                             ImageSource="{Binding SelectedAlbumDetail.CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Large}" />
@@ -60,10 +56,6 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Grid.Row="0" VerticalAlignment="Center">
-                            <TextBlock Text="ALBUM"
-                                       Style="{StaticResource Text.Eyebrow}"
-                                       Margin="0,0,0,6" />
-
                             <!-- 26px Bold Album Title -->
                             <TextBlock Text="{Binding SelectedAlbumDetail.Title, FallbackValue='Album'}"
                                        FontFamily="{StaticResource Font.Display}"
@@ -128,9 +120,7 @@
                                             <Border x:Name="BadgeBd"
                                                     Padding="6,2"
                                                     CornerRadius="{StaticResource Radius.Badge}"
-                                                    Background="{StaticResource Brush.Elevated}"
-                                                    BorderBrush="{StaticResource Brush.Border.Control}"
-                                                    BorderThickness="1">
+                                                    Background="{StaticResource Brush.Elevated}">
                                                 <TextBlock Text="{Binding AlbumDetailAudioBadge}"
                                                            Style="{StaticResource Text.TabularMono}"
                                                            FontSize="10"
@@ -139,7 +129,7 @@
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="BadgeBd" Property="BorderBrush" Value="{StaticResource Brush.Border.Strong}" />
+                                                    <Setter TargetName="BadgeBd" Property="Background" Value="{StaticResource Brush.Hover.Elevated}" />
                                                 </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
@@ -199,9 +189,8 @@
                     </Grid>
                 </Grid>
 
-                <!-- Hairline Tracklist (40px rows, Zebra #08FFFFFF, Active #FFF Bold + BouncyBar) -->
-                <Border BorderBrush="{StaticResource Brush.Border.Hairline}"
-                        BorderThickness="0,1,0,0">
+                <!-- Tonal Tracklist (40px rows, Zebra #08FFFFFF, Active #FFF Bold + BouncyBar) -->
+                <Border>
                     <ListBox x:Name="AlbumTrackList"
                              Style="{StaticResource Style.ListBox.Inline}"
                              ItemsSource="{Binding SelectedAlbumDetailTracks}"
@@ -257,8 +246,6 @@
                                         <ControlTemplate TargetType="ListBoxItem">
                                             <Border x:Name="RowBd"
                                                     Background="{TemplateBinding Background}"
-                                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                    BorderThickness="0,0,0,0.5"
                                                     CornerRadius="{StaticResource Radius.Small}"
                                                     Padding="{TemplateBinding Padding}">
                                                 <Grid>
@@ -364,16 +351,14 @@
                                                 <Border x:Name="SpecBd"
                                                         Padding="6,2"
                                                         CornerRadius="{StaticResource Radius.Badge}"
-                                                        Background="{StaticResource Brush.Surface}"
-                                                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                        BorderThickness="1">
+                                                        Background="{StaticResource Brush.Elevated}">
                                                     <TextBlock Text="{Binding StreamSpec.FormattedBadge}"
                                                                Style="{StaticResource Text.TabularMono}"
                                                                FontSize="10" />
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="SpecBd" Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
+                                                        <Setter TargetName="SpecBd" Property="Background" Value="{StaticResource Brush.Hover.Elevated}" />
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -439,9 +424,7 @@
                 Opacity="0"
                 Visibility="Collapsed"
                 Padding="30,0"
-                Background="{StaticResource Brush.DockBackground}"
-                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                BorderThickness="0,0,0,1">
+                Background="{StaticResource Brush.DockSurface}">
             <Grid MaxWidth="{StaticResource Width.MaxContent}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -452,8 +435,6 @@
                 <Border Grid.Column="0"
                         Width="30" Height="30"
                         CornerRadius="{StaticResource Radius.Small}"
-                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                        BorderThickness="1"
                         Margin="0,0,12,0"
                         VerticalAlignment="Center">
                     <Border.Background>

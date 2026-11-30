@@ -38,6 +38,8 @@ public sealed class LyricsLineItem : ViewModelBase
     public TimeSpan Duration { get; }
     public string Text { get; }
     public bool IsInstrumentalGap { get; }
+    public IReadOnlyList<LyricsSyllable>? Syllables { get; }
+    public bool HasSyllables => Syllables is { Count: > 0 };
 
     public string TimestampText => Timestamp.TotalHours >= 1
         ? Timestamp.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture)
@@ -61,13 +63,20 @@ public sealed class LyricsLineItem : ViewModelBase
     public bool IsNext => _tier == LyricsLineTier.Future1;
     public bool IsPast => _tier == LyricsLineTier.Past;
 
-    public LyricsLineItem(int index, TimeSpan timestamp, string text, bool isInstrumentalGap, TimeSpan duration = default)
+    public LyricsLineItem(
+        int index,
+        TimeSpan timestamp,
+        string text,
+        bool isInstrumentalGap,
+        TimeSpan duration = default,
+        IReadOnlyList<LyricsSyllable>? syllables = null)
     {
         Index = index;
         Timestamp = timestamp;
         Duration = duration > TimeSpan.Zero ? duration : TimeSpan.Zero;
         Text = text;
         IsInstrumentalGap = isInstrumentalGap;
+        Syllables = syllables;
     }
 }
 
@@ -291,7 +300,13 @@ public class LyricsViewModel : ViewModelBase
                 TimeSpan duration = i + 1 < result.Lines.Count
                     ? result.Lines[i + 1].Timestamp - line.Timestamp
                     : TimeSpan.Zero;
-                var vmItem = new LyricsLineItem(i, line.Timestamp, line.Text, line.IsInstrumentalGap, duration)
+                var vmItem = new LyricsLineItem(
+                    i,
+                    line.Timestamp,
+                    line.Text,
+                    line.IsInstrumentalGap,
+                    duration,
+                    line.Syllables)
                 {
                     Tier = i == 0 ? LyricsLineTier.Future1 : LyricsLineTier.FutureN
                 };

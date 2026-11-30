@@ -59,6 +59,21 @@ public partial class SearchView : UserControl
         }
     }
 
+    private void TopResultCard_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter && e.Key != Key.Space) return;
+        if (e.OriginalSource is DependencyObject src &&
+            AuraAudio.UI.Helpers.TreeNavigationHelper.FindAncestor<System.Windows.Controls.Primitives.ButtonBase>(src) != null)
+        {
+            return;
+        }
+        if (DataContext is MainViewModel vm && vm.Search.TopResult != null)
+        {
+            vm.PlaySelectedTrackCommand.Execute(vm.Search.TopResult);
+            e.Handled = true;
+        }
+    }
+
     private void SearchTrackList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (sender is ListBox lb && lb.SelectedItem is Track track && DataContext is MainViewModel vm)
@@ -75,11 +90,31 @@ public partial class SearchView : UserControl
         }
     }
 
+    private void SearchAlbum_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter && e.Key != Key.Space) return;
+        if (sender is FrameworkElement fe && fe.DataContext is Album album && DataContext is MainViewModel vm)
+        {
+            vm.OpenAlbumDetailCommand.Execute(album);
+            e.Handled = true;
+        }
+    }
+
     private void SearchArtist_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
         if (sender is FrameworkElement fe && fe.DataContext is Artist artist && DataContext is MainViewModel vm)
         {
             vm.OpenArtistDetailPage(artist);
+        }
+    }
+
+    private void SearchArtist_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter && e.Key != Key.Space) return;
+        if (sender is FrameworkElement fe && fe.DataContext is Artist artist && DataContext is MainViewModel vm)
+        {
+            vm.OpenArtistDetailPage(artist);
+            e.Handled = true;
         }
     }
 }

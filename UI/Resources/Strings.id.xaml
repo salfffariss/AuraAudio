@@ -75,29 +75,45 @@
     <sys:String x:Key="Str_Player_DspResampling">Mixer / Resampling Aktif</sys:String>
 
     <!-- Menu Konteks -->
-    <sys:String x:Key="Str_Ctx_PlayNow">Putar Lagu Ini</sys:String>
+    <sys:String x:Key="Str_Ctx_Play">Putar</sys:String>
+    <sys:String x:Key="Str_Ctx_PlayNow">Putar Sekarang</sys:String>
     <sys:String x:Key="Str_Ctx_PlayNext">Putar Berikutnya</sys:String>
     <sys:String x:Key="Str_Ctx_AddToQueue">Tambahkan ke Antrean</sys:String>
     <sys:String x:Key="Str_Ctx_AddToPlaylist">Tambahkan ke Playlist...</sys:String>
-    <sys:String x:Key="Str_Ctx_InspectAuthenticity">Periksa Keaslian Audio...</sys:String>
+    <sys:String x:Key="Str_Ctx_GoToArtist">Lihat Artis</sys:String>
+    <sys:String x:Key="Str_Ctx_GoToAlbum">Lihat Album</sys:String>
+    <sys:String x:Key="Str_Ctx_GetInfo">Info Lagu</sys:String>
+    <sys:String x:Key="Str_Ctx_InspectAuthenticity">Periksa Keaslian Audio</sys:String>
     <sys:String x:Key="Str_Ctx_OpenFileLocation">Buka Lokasi Berkas</sys:String>
+    <sys:String x:Key="Str_Ctx_ShowInExplorer">Tampilkan di Explorer</sys:String>
     <sys:String x:Key="Str_Ctx_RemoveFromQueue">Hapus dari Antrean</sys:String>
+    <sys:String x:Key="Str_Ctx_RemoveFromQueueTip">Hapus dari Antrean (Del)</sys:String>
     <sys:String x:Key="Str_Ctx_RemoveFromPlaylist">Hapus dari Playlist</sys:String>
-    <sys:String x:Key="Str_Ctx_MoveUp">Pindahkan ke Atas</sys:String>
-    <sys:String x:Key="Str_Ctx_MoveDown">Pindahkan ke Bawah</sys:String>
+    <sys:String x:Key="Str_Ctx_MoveUp">Naikkan Urutan</sys:String>
+    <sys:String x:Key="Str_Ctx_MoveDown">Turunkan Urutan</sys:String>
+    <sys:String x:Key="Str_Ctx_MoreOptions">Opsi lainnya</sys:String>
 
     <!-- Antrean -->
     <sys:String x:Key="Str_Queue_Badge">Antrean Pemutaran</sys:String>
     <sys:String x:Key="Str_Queue_Title">Antrean Putar</sys:String>
-    <sys:String x:Key="Str_Queue_PlayingNext">Diputar Berikutnya</sys:String>
-    <sys:String x:Key="Str_Queue_NowPlaying">SEDANG DIPUTAR</sys:String>
+    <sys:String x:Key="Str_Queue_PlayingNext">Putar Berikutnya</sys:String>
+    <sys:String x:Key="Str_Queue_History">Riwayat</sys:String>
+    <sys:String x:Key="Str_Queue_UpNext">Berikutnya</sys:String>
+    <sys:String x:Key="Str_Queue_RecentlyPlayed">Baru Diputar</sys:String>
+    <sys:String x:Key="Str_Queue_Reset">Atur Ulang</sys:String>
+    <sys:String x:Key="Str_Queue_ResetTip">Hapus riwayat pemutaran</sys:String>
+    <sys:String x:Key="Str_Queue_NowPlaying">Sedang Diputar</sys:String>
     <sys:String x:Key="Str_Queue_DrawerTip">Buka / Tutup Antrean Putar (Q)</sys:String>
-    <sys:String x:Key="Str_Queue_SavePlaylist">Simpan Jadi Playlist</sys:String>
+    <sys:String x:Key="Str_Queue_SavePlaylist">Simpan sebagai Playlist</sys:String>
     <sys:String x:Key="Str_Queue_ExportM3u">Ekspor M3U8</sys:String>
     <sys:String x:Key="Str_Queue_ImportM3u">Impor M3U</sys:String>
     <sys:String x:Key="Str_Queue_Clear">Kosongkan</sys:String>
     <sys:String x:Key="Str_Queue_EmptyTitle">Antrean putar masih kosong</sys:String>
     <sys:String x:Key="Str_Queue_EmptyDesc">Pilih lagu dari pustaka musik, klik kanan lalu pilih Tambahkan ke Antrean, atau tekan Putar Semua.</sys:String>
+    <sys:String x:Key="Str_Queue_EmptyShortTitle">Antrean kosong</sys:String>
+    <sys:String x:Key="Str_Queue_EmptyShortDesc">Putar lagu, album, atau playlist untuk mengisi Putar Berikutnya.</sys:String>
+    <sys:String x:Key="Str_History_EmptyTitle">Belum ada riwayat pemutaran</sys:String>
+    <sys:String x:Key="Str_History_EmptyDesc">Lagu yang diputar tercatat di sini untuk diputar ulang satu klik.</sys:String>
     <sys:String x:Key="Str_Queue_BrowseLibraryBtn">Buka Pustaka Lagu</sys:String>
 
     <!-- Detail Album -->
@@ -272,4 +288,74 @@
     <sys:String x:Key="Str_NP_SignalNodeEndpoint">4. Perangkat DAC</sys:String>
     <sys:String x:Key="Str_NP_LyricsTitle">Lirik Tertanam</sys:String>
     <sys:String x:Key="Str_NP_ExpandTip">Buka detail lagu &amp; kredit mastering</sys:String>
+
+    <!-- Nama Aksesibilitas, Status Dinamis & Tooltip -->
+    <sys:String x:Key="Str_A11y_Play">Putar</sys:String>
+    <sys:String x:Key="Str_A11y_Pause">Jeda</sys:String>
+    <sys:String x:Key="Str_A11y_PlayTip">Putar (Space)</sys:String>
+    <sys:String x:Key="Str_A11y_PauseTip">Jeda (Space)</sys:String>
+    <sys:String x:Key="Str_A11y_Mute">Bisukan</sys:String>
+    <sys:String x:Key="Str_A11y_Unmute">Bunyikan</sys:String>
+    <sys:String x:Key="Str_A11y_MuteTip">Bisukan (M)</sys:String>
+    <sys:String x:Key="Str_A11y_UnmuteTip">Bunyikan (M)</sys:String>
+    <sys:String x:Key="Str_A11y_PrevTrack">Lagu sebelumnya</sys:String>
+    <sys:String x:Key="Str_A11y_PrevTrackTip">Lagu Sebelumnya (Ctrl+Left)</sys:String>
+    <sys:String x:Key="Str_A11y_NextTrack">Lagu berikutnya</sys:String>
+    <sys:String x:Key="Str_A11y_NextTrackTip">Lagu Berikutnya (Ctrl+Right)</sys:String>
+    <sys:String x:Key="Str_A11y_Volume">Volume</sys:String>
+    <sys:String x:Key="Str_A11y_GetInfo">Info Lagu</sys:String>
+    <sys:String x:Key="Str_A11y_GetInfoTip">Info Lagu (Ctrl+I)</sys:String>
+    <sys:String x:Key="Str_A11y_Lyrics">Lirik</sys:String>
+    <sys:String x:Key="Str_A11y_LyricsTip">Lirik (Ctrl+Shift+L)</sys:String>
+    <sys:String x:Key="Str_A11y_Queue">Antrean Putar Berikutnya</sys:String>
+    <sys:String x:Key="Str_A11y_QueueTip">Antrean Putar (Ctrl+U)</sys:String>
+    <sys:String x:Key="Str_A11y_MiniPlayer">Pemutar Mini</sys:String>
+    <sys:String x:Key="Str_A11y_MiniPlayerTip">Pemutar Mini (Ctrl+Shift+M)</sys:String>
+    <sys:String x:Key="Str_A11y_FullScreen">Pemutar Layar Penuh</sys:String>
+    <sys:String x:Key="Str_A11y_FullScreenTip">Pemutar Layar Penuh (Ctrl+Shift+F)</sys:String>
+    <sys:String x:Key="Str_A11y_ExitFullScreen">Keluar Layar Penuh</sys:String>
+    <sys:String x:Key="Str_A11y_ExitFullScreenTip">Keluar Layar Penuh (Esc)</sys:String>
+    <sys:String x:Key="Str_A11y_ToggleSidebar">Buka atau tutup sidebar</sys:String>
+    <sys:String x:Key="Str_A11y_BackTip">Kembali (Alt+Left)</sys:String>
+    <sys:String x:Key="Str_A11y_ForwardTip">Maju (Alt+Right)</sys:String>
+    <sys:String x:Key="Str_A11y_SearchLibrary">Cari pustaka</sys:String>
+    <sys:String x:Key="Str_A11y_ClearSearch">Hapus pencarian</sys:String>
+    <sys:String x:Key="Str_A11y_FilterArtists">Saring artis</sys:String>
+    <sys:String x:Key="Str_A11y_ClearFilter">Hapus penyaring</sys:String>
+    <sys:String x:Key="Str_A11y_Minimize">Perkecil jendela</sys:String>
+    <sys:String x:Key="Str_A11y_MaximizeRestore">Perbesar atau pulihkan jendela</sys:String>
+    <sys:String x:Key="Str_A11y_Close">Tutup</sys:String>
+    <sys:String x:Key="Str_A11y_ClosePaneTip">Tutup Panel (Esc)</sys:String>
+    <sys:String x:Key="Str_A11y_CloseSheetTip">Tutup (Esc)</sys:String>
+    <sys:String x:Key="Str_A11y_CancelEscTip">Batal (Esc)</sys:String>
+    <sys:String x:Key="Str_A11y_SignalPath">Jalur Sinyal Bit-Perfect</sys:String>
+    <sys:String x:Key="Str_A11y_NewPlaylist">Playlist Baru</sys:String>
+    <sys:String x:Key="Str_A11y_TogglePlaylists">Buka atau tutup daftar playlist</sys:String>
+    <sys:String x:Key="Str_A11y_ToggleLyricsSplit">Tampilkan Panel Lirik (Ctrl+Shift+L)</sys:String>
+    <sys:String x:Key="Str_A11y_NoLyricsSplitTip">Lirik tidak tersedia untuk lagu ini. Impor lewat Info Lagu atau panel Lirik.</sys:String>
+    <sys:String x:Key="Str_A11y_SwitchToAlbumView">Pindah ke Tampilan Album</sys:String>
+    <sys:String x:Key="Str_A11y_ToggleMiniViewMode">Ubah Tampilan Ringkas atau Album</sys:String>
+    <sys:String x:Key="Str_A11y_ReturnToMainTip">Kembali ke Jendela Utama (Esc)</sys:String>
+    <sys:String x:Key="Str_A11y_ToggleLyricsTray">Buka atau Tutup Laci Lirik</sys:String>
+    <sys:String x:Key="Str_A11y_ToggleQueueTray">Buka atau Tutup Laci Antrean</sys:String>
+    <sys:String x:Key="Str_A11y_ScrollLeft">Geser ke kiri</sys:String>
+    <sys:String x:Key="Str_A11y_ScrollRight">Geser ke kanan</sys:String>
+    <sys:String x:Key="Str_A11y_SeekSlider">Posisi pemutaran</sys:String>
+    <sys:String x:Key="Str_A11y_VolumeSlider">Level volume</sys:String>
+    <sys:String x:Key="Str_A11y_ImportLyrics">Impor berkas lirik .lrc</sys:String>
+    <sys:String x:Key="Str_A11y_ImportLyricsTip">Impor atau ganti berkas lirik .lrc</sys:String>
+
+    <!-- Judul Panel Inspector & Info Lagu -->
+    <sys:String x:Key="Str_Inspect_SpectrumHeading">Spektrum FFT Nyquist (dBFS vs kHz)</sys:String>
+    <sys:String x:Key="Str_Inspect_CardContainer">Wadah &amp; Codec</sys:String>
+    <sys:String x:Key="Str_Inspect_CardBandwidth">Lebar Pita Frekuensi</sys:String>
+    <sys:String x:Key="Str_Inspect_CardBitDepth">Kedalaman Bit &amp; Entropi LSB</sys:String>
+    <sys:String x:Key="Str_Inspect_CardOutput">Jalur Output Perangkat</sys:String>
+    <sys:String x:Key="Str_Inspect_MetricNyquist">Batas Nyquist</sys:String>
+    <sys:String x:Key="Str_Inspect_MetricCutoff">Cutoff Terukur</sys:String>
+    <sys:String x:Key="Str_Inspect_MetricLsbActivity">Aktivitas LSB</sys:String>
+    <sys:String x:Key="Str_Inspect_MetricLsbEntropy">Entropi LSB</sys:String>
+    <sys:String x:Key="Str_Inspect_MetricSampledAt">Titik Sampel</sys:String>
+    <sys:String x:Key="Str_Info_FileSpecsHeading">Spesifikasi Format Berkas</sys:String>
+    <sys:String x:Key="Str_Info_SignalChainHeading">Rantai Sinyal Bit-Perfect Aktif</sys:String>
 </ResourceDictionary>

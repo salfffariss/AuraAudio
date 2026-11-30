@@ -41,19 +41,19 @@
             </Setter>
         </Style>
 
-        <!-- Monochrome DataGrid ColumnHeader (44px, Sortable, Reorderable, Right-Click Column Menu) -->
+        <!-- Monochrome DataGrid ColumnHeader (44px, Tonal Header Surface, Sortable, Reorderable) -->
         <Style x:Key="Style.Songs.ColumnHeader" TargetType="DataGridColumnHeader">
             <Setter Property="Height" Value="{StaticResource Height.GridHeader}" />
-            <Setter Property="Background" Value="{StaticResource Brush.Canvas}" />
+            <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Text.Tertiary}" />
             <Setter Property="FontFamily" Value="{StaticResource Font.Primary}" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Margin" Value="0,0,0,4" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="BorderBrush" Value="{StaticResource Brush.Border.Hairline}" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -61,8 +61,6 @@
                         <Grid>
                             <Border x:Name="HdrBd"
                                     Background="{TemplateBinding Background}"
-                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="{TemplateBinding BorderThickness}"
                                     Padding="{TemplateBinding Padding}">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <ContentPresenter VerticalAlignment="Center" />
@@ -83,7 +81,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter Property="Foreground" Value="{StaticResource Brush.Text.Peak}" />
-                                <Setter TargetName="HdrBd" Property="Background" Value="{StaticResource Brush.Surface}" />
+                                <Setter TargetName="HdrBd" Property="Background" Value="{StaticResource Brush.Elevated}" />
                             </Trigger>
                             <Trigger Property="SortDirection" Value="Ascending">
                                 <Setter TargetName="SortGlyph" Property="Text" Value="▲" />
@@ -168,8 +166,6 @@
                     <ControlTemplate TargetType="DataGridRow">
                         <Border x:Name="RowBd"
                                 Background="{TemplateBinding Background}"
-                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                BorderThickness="0,0,0,0.5"
                                 CornerRadius="{StaticResource Radius.Small}">
                             <Grid>
                                 <!-- 3px Pure White Selected Left Bar -->
@@ -274,9 +270,7 @@
                             <Border x:Name="Bd"
                                     CornerRadius="{StaticResource Radius.ButtonPill}"
                                     Padding="{TemplateBinding Padding}"
-                                    Background="{StaticResource Brush.Button.SecondaryFill}"
-                                    BorderBrush="{StaticResource Brush.Border.Control}"
-                                    BorderThickness="1">
+                                    Background="{StaticResource Brush.Button.SecondaryFill}">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Path x:Name="IconPath" Width="14" Height="12" Stretch="Uniform"
                                           Margin="0,0,7,0"
@@ -294,11 +288,9 @@
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Button.SecondaryHover}" />
-                                    <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Border.ControlHover}" />
                                 </Trigger>
                                 <Trigger Property="IsChecked" Value="True">
                                     <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Selected.PillFill}" />
-                                    <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Selected.PillFill}" />
                                     <Setter TargetName="LabelText" Property="Foreground" Value="{StaticResource Brush.Selected.PillInk}" />
                                     <Setter TargetName="IconPath" Property="Stroke" Value="{StaticResource Brush.Selected.PillInk}" />
                                 </Trigger>
@@ -313,10 +305,9 @@
         <Border Grid.Row="1"
                 Height="156"
                 Margin="0,0,0,14"
+                Padding="6"
                 CornerRadius="{StaticResource Radius.Card}"
                 Background="{StaticResource Brush.Surface}"
-                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                BorderThickness="1"
                 Visibility="{Binding IsColumnBrowserVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -326,30 +317,38 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Pane 1: Format / Codec -->
-                <Grid Grid.Column="0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="FORMAT / CODEC" Style="{StaticResource Text.Eyebrow}" Margin="12,8,8,4" />
-                    <ListBox Grid.Row="1"
-                             Background="Transparent"
-                             BorderThickness="0"
-                             ItemsSource="{Binding ColumnBrowserFormats}"
-                             SelectedItem="{Binding SelectedBrowserFormat, Mode=TwoWay}"
-                             ItemContainerStyle="{StaticResource Style.BrowserItem}"
-                             VirtualizingPanel.IsVirtualizing="True"
-                             VirtualizingPanel.VirtualizationMode="Recycling" />
-                </Grid>
-
-                <!-- Pane 2: Artist -->
-                <Border Grid.Column="1" BorderBrush="{StaticResource Brush.Border.Hairline}" BorderThickness="1,0,1,0">
+                <Border Grid.Column="0"
+                        Margin="0,0,3,0"
+                        CornerRadius="{StaticResource Radius.Control}"
+                        Background="{StaticResource Brush.Canvas}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Text="ARTIST" Style="{StaticResource Text.Eyebrow}" Margin="12,8,8,4" />
+                        <TextBlock Grid.Row="0" Text="Format / Codec" Style="{StaticResource Text.Eyebrow}" Margin="10,7,8,4" />
+                        <ListBox Grid.Row="1"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ItemsSource="{Binding ColumnBrowserFormats}"
+                                 SelectedItem="{Binding SelectedBrowserFormat, Mode=TwoWay}"
+                                 ItemContainerStyle="{StaticResource Style.BrowserItem}"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling" />
+                    </Grid>
+                </Border>
+
+                <!-- Pane 2: Artist -->
+                <Border Grid.Column="1"
+                        Margin="3,0"
+                        CornerRadius="{StaticResource Radius.Control}"
+                        Background="{StaticResource Brush.Canvas}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="Artist" Style="{StaticResource Text.Eyebrow}" Margin="10,7,8,4" />
                         <ListBox Grid.Row="1"
                                  Background="Transparent"
                                  BorderThickness="0"
@@ -362,21 +361,26 @@
                 </Border>
 
                 <!-- Pane 3: Album -->
-                <Grid Grid.Column="2">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="ALBUM" Style="{StaticResource Text.Eyebrow}" Margin="12,8,8,4" />
-                    <ListBox Grid.Row="1"
-                             Background="Transparent"
-                             BorderThickness="0"
-                             ItemsSource="{Binding ColumnBrowserAlbums}"
-                             SelectedItem="{Binding SelectedBrowserAlbum, Mode=TwoWay}"
-                             ItemContainerStyle="{StaticResource Style.BrowserItem}"
-                             VirtualizingPanel.IsVirtualizing="True"
-                             VirtualizingPanel.VirtualizationMode="Recycling" />
-                </Grid>
+                <Border Grid.Column="2"
+                        Margin="3,0,0,0"
+                        CornerRadius="{StaticResource Radius.Control}"
+                        Background="{StaticResource Brush.Canvas}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="Album" Style="{StaticResource Text.Eyebrow}" Margin="10,7,8,4" />
+                        <ListBox Grid.Row="1"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ItemsSource="{Binding ColumnBrowserAlbums}"
+                                 SelectedItem="{Binding SelectedBrowserAlbum, Mode=TwoWay}"
+                                 ItemContainerStyle="{StaticResource Style.BrowserItem}"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling" />
+                    </Grid>
+                </Border>
             </Grid>
         </Border>
 
@@ -386,8 +390,6 @@
                 Padding="28,24"
                 CornerRadius="{StaticResource Radius.Sheet}"
                 Background="{StaticResource Brush.Surface}"
-                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                BorderThickness="1"
                 Visibility="{Binding IsLibraryEmpty, Converter={StaticResource BooleanToVisibilityConverter}}">
             <StackPanel>
                 <TextBlock Text="{Binding EmptyLibraryTitle}" Style="{StaticResource Text.Title2}" />
@@ -529,13 +531,9 @@
                                 <!-- 32x32 Rounded 4px Art via ImageBrush -->
                                 <Grid Grid.Column="0" Width="32" Height="32">
                                     <Border CornerRadius="{StaticResource Radius.Small}"
-                                            Background="{StaticResource Brush.Elevated}"
-                                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                            BorderThickness="1" />
+                                            Background="{StaticResource Brush.Elevated}" />
                                     <Border CornerRadius="{StaticResource Radius.Small}"
-                                            RenderOptions.BitmapScalingMode="HighQuality"
-                                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                            BorderThickness="1">
+                                            RenderOptions.BitmapScalingMode="HighQuality">
                                         <Border.Background>
                                             <ImageBrush Stretch="UniformToFill"
                                                         ImageSource="{Binding CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Mini}" />
@@ -624,9 +622,7 @@
                                     HorizontalAlignment="Left"
                                     Padding="6,2"
                                     CornerRadius="{StaticResource Radius.Badge}"
-                                    Background="{StaticResource Brush.Surface}"
-                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                    BorderThickness="1">
+                                    Background="{StaticResource Brush.Surface}">
                                 <TextBlock x:Name="FormatText"
                                            Text="{Binding StreamSpec.FormattedBadge}"
                                            Style="{StaticResource Text.TabularMono}"
@@ -636,7 +632,6 @@
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding StreamSpec.IsHiRes}" Value="True">
                                     <Setter TargetName="FormatPill" Property="Background" Value="{StaticResource Brush.Elevated}" />
-                                    <Setter TargetName="FormatPill" Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
                                     <Setter TargetName="FormatText" Property="Foreground" Value="{StaticResource Brush.Text.Peak}" />
                                     <Setter TargetName="FormatText" Property="FontWeight" Value="SemiBold" />
                                 </DataTrigger>

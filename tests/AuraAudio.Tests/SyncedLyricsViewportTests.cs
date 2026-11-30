@@ -223,10 +223,11 @@ public class SyncedLyricsViewportTests
             const string lrc = """
                 [00:12.00]First vocal line after 12s intro
                 [00:16.00]Second vocal line
-                [00:28.00]Third vocal line after 12s break
+                [00:20.00]
+                [00:28.00]Third vocal line after 8s explicit break
                 """;
             var parsed = LyricsParser.ParseLrcContent(lrc, LyricsSourceKind.SidecarLrc);
-            Assert.Equal(4, parsed.Lines.Count); // Contract preserved: 3 vocal + 1 mid-track gap
+            Assert.Equal(4, parsed.Lines.Count); // 3 vocal + 1 explicit mid-track gap
 
             var lyricsVm = new LyricsViewModel();
             lyricsVm.ApplyParsedResult(parsed);
@@ -325,6 +326,7 @@ public class SyncedLyricsViewportTests
                 [au:Test Composer]
                 [00:01.00]Line alpha
                 [00:04.00]Line beta
+                [00:07.00]
                 [00:12.00]Line gamma after break
                 """;
             lyricsVm.ApplyParsedResult(LyricsParser.ParseLrcContent(lrc, LyricsSourceKind.SidecarLrc));
@@ -742,10 +744,147 @@ public class SyncedLyricsViewportTests
                 }
             });
         }
-        finally
+            finally
+            {
+                Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+                try { Directory.Delete(tempDir, recursive: true); } catch { }
+            }
+    }
+
+    [Fact]
+    public void EnhancedLrcSyllables_RampSmoothlyAt165HzWithZeroLayoutPasses_AndRespectReducedMotionAndWrapHeight()
+    {
+        WpfStaTestRunner.Run(() =>
         {
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-            try { Directory.Delete(tempDir, recursive: true); } catch { }
-        }
+            bool prevExt = SpringAnimator.UseExternalClockForTest;
+            bool? prevRm = SpringAnimator.ForceReducedMotionOverride;
+            SpringAnimator.UseExternalClockForTest = true;
+            SpringAnimator.ForceReducedMotionOverride = false;
+
+            const string lrc = """
+                [00:01.00]Opening plain vocal line
+                [00:05.00]Mem<00:07.00>bu<00:07.25>ka <00:07.50>lem<00:07.75>bar<00:08.00>an <00:08.30>yang <00:08.60>ba<00:08.90>ru <00:09.20>di <00:09.45>ha<00:09.70>la<00:09.95>man <00:10.20>yang <00:10.50>pan<00:10.80>jang
+                [00:15.00]Plain non-enhanced follow-up vocal line
+                """;
+
+            var parsed = LyricsParser.ParseLrcContent(lrc, LyricsSourceKind.SidecarLrc);
+            Assert.Equal(3, parsed.Lines.Count);
+            Assert.Null(parsed.Lines[0].Syllables);
+            Assert.NotNull(parsed.Lines[1].Syllables);
+            Assert.Null(parsed.Lines[2].Syllables);
+
+            var lyricsVm = new LyricsViewModel();
+            lyricsVm.ApplyParsedResult(parsed);
+
+            var view = new LyricsView
+            {
+                IsFullScreenMode = true,
+                DataContext = lyricsVm
+            };
+            var host = new Window
+            {
+                Width = 544, // ~520 px inner viewport width
+                Height = 640,
+                Content = view,
+                ShowInTaskbar = false,
+                WindowStyle = WindowStyle.None,
+                Left = -20000,
+                Top = -20000
+            };
+
+            try
+            {
+                host.Show();
+                host.UpdateLayout();
+
+                var vp = view.SyncedViewportControl;
+
+                // Activate Enhanced LRC line (index 1) at exact line start and let scroll/emphasis settle
+                lyricsVm.UpdatePlaybackPosition(TimeSpan.FromSeconds(5.0), isPlaying: true);
+                for (int f = 0; f < 165; f++)
+                {
+                    // Settle scroll/emphasis springs while keeping anchor clamped at 5.0 s via UpdatePlaybackPosition
+                    SpringAnimator.StepExternalClockForTest(1.0 / 165.0);
+                    lyricsVm.UpdatePlaybackPosition(TimeSpan.FromSeconds(5.0), isPlaying: true);
+                }
+                host.UpdateLayout();
+
+                Assert.Equal(1, vp.ActiveLogicalIndex);
+                var inspectFs = vp.InspectLogicalRowForTest(1);
+                Assert.True(inspectFs.IsBound);
+                Assert.True(inspectFs.HasSyllableRuns);
+                Assert.Equal(parsed.Lines[1].Syllables!.Count, inspectFs.InlineCount);
+                Assert.True(
+                    Math.Abs(inspectFs.ContainerActualHeight - inspectFs.MeasuredRowHeight) <= 0.5,
+                    $"Full-Screen wrapping <Run> height ({inspectFs.ContainerActualHeight:F2}) drifted from measured ({inspectFs.MeasuredRowHeight:F2})");
+
+                // Measure Compact 312 px wrap height compatibility before 165 Hz steady playback
+                view.IsFullScreenMode = false;
+                host.Width = 336; // ~312 px inner viewport width
+                host.UpdateLayout();
+                var inspectCompact = vp.InspectLogicalRowForTest(1);
+                Assert.True(inspectCompact.HasSyllableRuns);
+                Assert.True(
+                    Math.Abs(inspectCompact.ContainerActualHeight - inspectCompact.MeasuredRowHeight) <= 0.5,
+                    $"Compact 312 px wrapping <Run> height ({inspectCompact.ContainerActualHeight:F2}) drifted from measured ({inspectCompact.MeasuredRowHeight:F2})");
+
+                // Restore Full-Screen width and settle once before hooking steady-state LayoutUpdated counter
+                view.IsFullScreenMode = true;
+                host.Width = 544;
+                host.UpdateLayout();
+
+                int steadyLayoutPasses = 0;
+                vp.LayoutUpdated += (_, _) => steadyLayoutPasses++;
+
+                // Step slow syllable "Mem" [5.00..7.00] over 165 Hz frames (1.0 s total -> 50% opacity ramp)
+                lyricsVm.UpdatePlaybackPosition(TimeSpan.FromSeconds(5.0), isPlaying: true);
+                double slowStartOp = vp.LastActiveSyllableOpacitiesForTest[0];
+                for (int f = 0; f < 165; f++)
+                {
+                    SpringAnimator.StepExternalClockForTest(1.0 / 165.0);
+                }
+
+                var opsAt6s = vp.LastActiveSyllableOpacitiesForTest;
+                double expectedAt6s = SyncedLyricsViewport.OpacitySyllableUnsung + (0.5 * (1.0 - SyncedLyricsViewport.OpacitySyllableUnsung));
+                Assert.InRange(opsAt6s[0], expectedAt6s - 0.05, expectedAt6s + 0.05);
+                Assert.InRange(opsAt6s[1], SyncedLyricsViewport.OpacitySyllableUnsung - 0.01, SyncedLyricsViewport.OpacitySyllableUnsung + 0.01);
+                double slowGainIn125ms = (opsAt6s[0] - slowStartOp) / 8.0; // 1.0 s / 8 = 0.125 s normalized rate
+
+                // Step fast syllable "bu" [7.00..7.25] for 0.125 s (~21 frames at 165 Hz)
+                lyricsVm.UpdatePlaybackPosition(TimeSpan.FromSeconds(7.0), isPlaying: true);
+                double fastBefore = vp.LastActiveSyllableOpacitiesForTest[1];
+                for (int f = 0; f < 21; f++)
+                {
+                    SpringAnimator.StepExternalClockForTest(1.0 / 165.0);
+                }
+                double fastAfter = vp.LastActiveSyllableOpacitiesForTest[1];
+                double fastGainIn125ms = fastAfter - fastBefore;
+
+                // Fast 0.25 s syllable must progress dramatically faster per frame than slow 2.0 s syllable
+                Assert.True(fastGainIn125ms > slowGainIn125ms * 4.0,
+                    $"Expected fast syllable gain ({fastGainIn125ms:F3}) > 4x slow gain ({slowGainIn125ms:F3})");
+
+                // Guarantee zero WPF layout passes across all 165 Hz steady syllable animation frames
+                Assert.Equal(0, steadyLayoutPasses);
+
+                // Reduced Motion must snap syllable opacity immediately (no progressive fade ramp)
+                SpringAnimator.ForceReducedMotionOverride = true;
+                lyricsVm.UpdatePlaybackPosition(TimeSpan.FromSeconds(5.5), isPlaying: true);
+                Assert.InRange(vp.LastActiveSyllableOpacitiesForTest[0], 0.999, 1.001);
+                Assert.InRange(vp.LastActiveSyllableOpacitiesForTest[1], SyncedLyricsViewport.OpacitySyllableUnsung - 0.001, SyncedLyricsViewport.OpacitySyllableUnsung + 0.001);
+
+                // Deactivating Enhanced row restores plain single TextBlock cleanly
+                lyricsVm.UpdatePlaybackPosition(TimeSpan.FromSeconds(15.5), isPlaying: true);
+                Assert.Equal(2, vp.ActiveLogicalIndex);
+                Assert.False(vp.InspectLogicalRowForTest(1).HasSyllableRuns);
+                Assert.False(vp.InspectLogicalRowForTest(2).HasSyllableRuns);
+            }
+            finally
+            {
+                host.Close();
+                SpringAnimator.UseExternalClockForTest = prevExt;
+                SpringAnimator.ForceReducedMotionOverride = prevRm;
+            }
+        });
     }
 }

@@ -103,26 +103,21 @@ public class LyricsParserTests
     }
 
     [Fact]
-    public void ParseLrcContent_InsertsInstrumentalGapMarkerOnlyWhenGapAtLeastFiveSeconds()
+    public void ParseLrcContent_DoesNotFabricateInstrumentalGapOnLongPlainVocalGap()
     {
         const string lrc = """
             [00:02.00]Line A
-            [00:06.90]Line B under threshold
-            [00:15.00]Line C after long break
+            [00:06.90]aoi, aoi, sono hitomi ni boku wa mada utsuranai
+            [00:15.00]kimi wa kyou mo itsumo no kimi no mama
             """;
 
         var result = LyricsParser.ParseLrcContent(lrc);
 
-        Assert.Equal(4, result.Lines.Count);
+        Assert.Equal(3, result.Lines.Count);
+        Assert.All(result.Lines, l => Assert.False(l.IsInstrumentalGap));
         Assert.Equal("Line A", result.Lines[0].Text);
-        Assert.Equal("Line B under threshold", result.Lines[1].Text);
-
-        Assert.True(result.Lines[2].IsInstrumentalGap);
-        Assert.Equal(LyricsParser.InstrumentalBreakGlyph, result.Lines[2].Text);
-        Assert.True(result.Lines[2].Timestamp > result.Lines[1].Timestamp);
-        Assert.True(result.Lines[2].Timestamp < result.Lines[3].Timestamp);
-
-        Assert.Equal("Line C after long break", result.Lines[3].Text);
+        Assert.Equal("aoi, aoi, sono hitomi ni boku wa mada utsuranai", result.Lines[1].Text);
+        Assert.Equal("kimi wa kyou mo itsumo no kimi no mama", result.Lines[2].Text);
     }
 
     [Fact]
@@ -138,7 +133,58 @@ public class LyricsParserTests
 
         Assert.Equal(3, result.Lines.Count);
         Assert.True(result.Lines[1].IsInstrumentalGap);
+        Assert.Equal(LyricsParser.InstrumentalBreakGlyph, result.Lines[1].Text);
         Assert.Equal(TimeSpan.FromSeconds(13.5), result.Lines[1].Timestamp);
+    }
+
+    [Fact]
+    public void ParseLrcContent_IgnoresShortExplicitBlankGapBelowThreeSeconds()
+    {
+        const string lrc = """
+            [00:10.00]Verse ends
+            [00:13.00]
+            [00:15.50]Next vocal after 2.5s breath
+            """;
+
+        var result = LyricsParser.ParseLrcContent(lrc);
+
+        Assert.Equal(2, result.Lines.Count);
+        Assert.All(result.Lines, l => Assert.False(l.IsInstrumentalGap));
+    }
+
+    [Fact]
+    public void ParseLrcContent_ConvertsExplicitLiteralBreakMarkersToInterludeDotsWithoutDestroyingWords()
+    {
+        const string lrc = """
+            [00:05.00]Entah...
+            [00:09.00]. . .
+            [00:18.00]...
+            [00:20.00]Bisa kah?
+            [00:24.00]…
+            [00:30.00]• • •
+            [00:36.00]···
+            [00:42.00]•••
+            [00:48.00]Finale
+            """;
+
+        var result = LyricsParser.ParseLrcContent(lrc);
+
+        Assert.False(result.Lines[0].IsInstrumentalGap);
+        Assert.Equal("Entah...", result.Lines[0].Text);
+
+        // Adjacent literal markers collapse cleanly so duplicate dot rows are never emitted back-to-back
+        Assert.True(result.Lines[1].IsInstrumentalGap);
+        Assert.Equal(LyricsParser.InstrumentalBreakGlyph, result.Lines[1].Text);
+        Assert.Equal(TimeSpan.FromSeconds(9.0), result.Lines[1].Timestamp);
+
+        Assert.False(result.Lines[2].IsInstrumentalGap);
+        Assert.Equal("Bisa kah?", result.Lines[2].Text);
+
+        Assert.True(result.Lines[3].IsInstrumentalGap);
+        Assert.Equal(TimeSpan.FromSeconds(24.0), result.Lines[3].Timestamp);
+
+        Assert.False(result.Lines[4].IsInstrumentalGap);
+        Assert.Equal("Finale", result.Lines[4].Text);
     }
 
     [Fact]
@@ -193,6 +239,7 @@ public class LyricsParserTests
             [au:Composer A]
             [00:02.00]Line zero
             [00:05.00]Line one
+            [00:07.00]
             [00:12.00]Line two after break
             """, LyricsSourceKind.SidecarLrc);
 
@@ -256,5 +303,66 @@ public class LyricsParserTests
         Assert.Equal(LyricsViewState.NoSong, vm.State);
         Assert.False(vm.IsSynced);
         Assert.Equal(string.Empty, vm.PlainLyricsText);
+    }
+
+    [Fact]
+    public void ParseLrcContent_ParsesEnhancedLrcSyllablesWithLeadingUntaggedSpacePreservationOffsetAndClamping()
+    {
+        // Includes [offset:+200] (-200 ms shift), colon ms variant (<00:13:91>), untagged leading "Mem",
+        // spaces preserved before next tag, and open trailing syllable before an 8s gap.
+        const string lrc = """
+            [offset:+200]
+            [00:13.20]Mem<00:13.65>bu<00:13:91>ka <00:14.14>lem<00:14.41>bar<00:14.63>an <00:15.02>yang <00:15.59>ba<00:16.07>ru?
+            [00:24.27]Ti<00:24.87>dur<00:25.27>lah
+            """;
+
+        var result = LyricsParser.ParseLrcContent(lrc, LyricsSourceKind.SidecarLrc);
+
+        Assert.True(result.IsSynced);
+        Assert.Equal(2, result.Lines.Count);
+        Assert.All(result.Lines, l => Assert.False(l.IsInstrumentalGap));
+
+        var line0 = result.Lines[0];
+        Assert.Equal("Membuka lembaran yang baru?", line0.Text);
+        Assert.DoesNotContain("<", result.PlainText);
+        Assert.Contains("Membuka lembaran yang baru?", result.PlainText);
+        Assert.NotNull(line0.Syllables);
+        Assert.Equal(9, line0.Syllables!.Count);
+
+        // Concatenated syllable Run strings equal clean line Text identically
+        Assert.Equal(line0.Text, string.Concat(line0.Syllables.Select(s => s.Text)));
+        Assert.Equal("Mem", line0.Syllables[0].Text);
+        Assert.Equal(TimeSpan.FromSeconds(13.00), line0.Syllables[0].Start); // 13.20 - 0.20 offset
+        Assert.Equal("ka ", line0.Syllables[2].Text);
+        Assert.Equal(TimeSpan.FromSeconds(13.71), line0.Syllables[2].Start); // 13.91 - 0.20 (colon variant)
+
+        // Open last syllable "ru?" before 8s gap must be clamped to <= MaxOpenLastSyllableDuration (1.5 s)
+        var lastSylLine0 = line0.Syllables[^1];
+        Assert.Equal("ru?", lastSylLine0.Text);
+        Assert.Equal(TimeSpan.FromSeconds(15.87), lastSylLine0.Start); // 16.07 - 0.20
+        Assert.True((lastSylLine0.End - lastSylLine0.Start) <= LyricsParser.MaxOpenLastSyllableDuration + TimeSpan.FromMilliseconds(1));
+
+        // Final line open trailing syllable falls back cleanly to DefaultFinalLineLastSyllableDuration (0.8 s)
+        var line1Last = result.Lines[1].Syllables![^1];
+        Assert.Equal("lah", line1Last.Text);
+        Assert.Equal(LyricsParser.DefaultFinalLineLastSyllableDuration, line1Last.End - line1Last.Start);
+    }
+
+    [Fact]
+    public void ParseLrcContent_RespectsExplicitTrailingEndTagOnEnhancedLrcLine()
+    {
+        const string lrc = """
+            [00:10.00]<00:10.00>Bi<00:10.50>sa <00:11.00>kah?<00:13.20>
+            [00:20.00]Next
+            """;
+
+        var result = LyricsParser.ParseLrcContent(lrc, LyricsSourceKind.SidecarLrc);
+
+        Assert.Equal(2, result.Lines.Count);
+        var syllables = result.Lines[0].Syllables!;
+        Assert.Equal(3, syllables.Count);
+        Assert.Equal("Bisa kah?", result.Lines[0].Text);
+        Assert.Equal(TimeSpan.FromSeconds(11.00), syllables[2].Start);
+        Assert.Equal(TimeSpan.FromSeconds(13.20), syllables[2].End);
     }
 }

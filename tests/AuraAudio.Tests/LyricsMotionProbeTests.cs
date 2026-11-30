@@ -93,9 +93,12 @@ public sealed class LyricsMotionProbeTests
         double t = 2.0;
         for (int i = 0; i < 120; i++)
         {
-            // Insert three realistic 8-second instrumental gaps at lines 20, 55, 90
+            // Insert three realistic 8-second explicit instrumental gaps at lines 20, 55, 90
             if (i == 20 || i == 55 || i == 90)
             {
+                int bMin = (int)(t / 60);
+                double bSec = t - bMin * 60;
+                sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "[{0:D2}:{1:00.00}]", bMin, bSec));
                 t += 8.0;
             }
             int min = (int)(t / 60);

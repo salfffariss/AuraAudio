@@ -7,9 +7,7 @@
     <Border Width="328"
             Padding="16,14"
             CornerRadius="{StaticResource Radius.Sheet}"
-            Background="{StaticResource Brush.Elevated}"
-            BorderBrush="{StaticResource Brush.Border.Control}"
-            BorderThickness="1">
+            Background="{StaticResource Brush.Elevated}">
         <StackPanel>
             <!-- Header Row: Title + Monochrome Quality Pill -->
             <Grid Margin="0,0,0,12">
@@ -29,21 +27,18 @@
                                Margin="0,2,0,0" />
                 </StackPanel>
 
-                <!-- Quality Badge (Solid White = Bit-Perfect; Outlined = Enhanced / Shared) -->
+                <!-- Quality Badge (Solid White = Bit-Perfect; Tonal Dark = Enhanced / Shared) -->
                 <Border x:Name="QualityPill"
                         Grid.Column="1"
                         VerticalAlignment="Top"
                         Padding="8,3"
-                        CornerRadius="{StaticResource Radius.Badge}"
-                        BorderThickness="1">
+                        CornerRadius="{StaticResource Radius.Badge}">
                     <Border.Style>
                         <Style TargetType="Border">
                             <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
-                            <Setter Property="BorderBrush" Value="{StaticResource Brush.Border.ControlHover}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding CurrentSignalPath.OverallQuality}" Value="{x:Static models:SignalPathQuality.BitPerfect}">
                                     <Setter Property="Background" Value="{StaticResource Brush.Selected.PillFill}" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Selected.PillFill}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -125,8 +120,6 @@
                     Margin="0,0,0,10"
                     CornerRadius="{StaticResource Radius.Card}"
                     Background="{StaticResource Brush.Surface}"
-                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                    BorderThickness="1"
                     Visibility="{Binding CurrentSignalPath, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Inverse}">
                 <StackPanel>
                     <TextBlock Text="{Binding SidebarDriverTitle}"
@@ -145,9 +138,7 @@
             </Border>
 
             <!-- Footer Links -->
-            <Border Padding="0,10,0,0"
-                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                    BorderThickness="0,1,0,0">
+            <Border Padding="0,6,0,0">
                 <Grid>
                     <Button Style="{StaticResource Style.Button.Ghost}"
                             Height="28"

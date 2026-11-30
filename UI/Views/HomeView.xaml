@@ -52,9 +52,7 @@
                       Width="164" Height="164"
                       helpers:FluidBehaviors.EnablePressScale="True">
                     <Border CornerRadius="{StaticResource Radius.Card}"
-                            Background="{StaticResource Brush.Surface}"
-                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                            BorderThickness="1">
+                            Background="{StaticResource Brush.Surface}">
                         <Path Width="34" Height="34" Stretch="Uniform"
                               HorizontalAlignment="Center" VerticalAlignment="Center"
                               Stroke="{StaticResource Brush.Icon.Muted}"
@@ -64,9 +62,7 @@
 
                     <Border x:Name="ArtFrame"
                             CornerRadius="{StaticResource Radius.Card}"
-                            RenderOptions.BitmapScalingMode="Linear"
-                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                            BorderThickness="1">
+                            RenderOptions.BitmapScalingMode="Linear">
                         <Border.Background>
                             <ImageBrush Stretch="UniformToFill"
                                         ImageSource="{Binding CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
@@ -102,9 +98,7 @@
                                     <ControlTemplate TargetType="Button">
                                         <Border x:Name="MoreBd"
                                                 CornerRadius="16"
-                                                Background="{StaticResource Brush.Surface}"
-                                                BorderBrush="{StaticResource Brush.Border.Control}"
-                                                BorderThickness="1">
+                                                Background="{StaticResource Brush.Surface}">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <Ellipse Width="3" Height="3" Fill="{StaticResource Brush.Icon.Active}" Margin="1,0" />
                                                 <Ellipse Width="3" Height="3" Fill="{StaticResource Brush.Icon.Active}" Margin="1,0" />
@@ -114,7 +108,6 @@
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="MoreBd" Property="Background" Value="{StaticResource Brush.Elevated}" />
-                                                <Setter TargetName="MoreBd" Property="BorderBrush" Value="{StaticResource Brush.Border.Strong}" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -132,10 +125,9 @@
                     <DockPanel Margin="0,2,0,0">
                         <Border DockPanel.Dock="Right"
                                 Margin="6,0,0,0"
-                                Padding="4,1"
+                                Padding="5,2"
                                 CornerRadius="{StaticResource Radius.Badge}"
-                                BorderBrush="{StaticResource Brush.Border.Control}"
-                                BorderThickness="1"
+                                Background="{StaticResource Brush.Elevated}"
                                 VerticalAlignment="Center"
                                 SnapsToDevicePixels="True"
                                 Visibility="{Binding IsHiRes, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -155,7 +147,6 @@
             <DataTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter TargetName="HoverOverlay" Property="Opacity" Value="1" />
-                    <Setter TargetName="ArtFrame" Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
                 </Trigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -175,9 +166,7 @@
                 <Grid Grid.Row="0" Width="128" Height="128" HorizontalAlignment="Center"
                       helpers:FluidBehaviors.EnablePressScale="True">
                     <Border CornerRadius="64"
-                            Background="{StaticResource Brush.Surface}"
-                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                            BorderThickness="1">
+                            Background="{StaticResource Brush.Surface}">
                         <Path Width="34" Height="34" Stretch="Uniform"
                               HorizontalAlignment="Center" VerticalAlignment="Center"
                               Stroke="{StaticResource Brush.Icon.Muted}"
@@ -187,9 +176,7 @@
 
                     <Border x:Name="ArtistArtFrame"
                             CornerRadius="64"
-                            RenderOptions.BitmapScalingMode="Linear"
-                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                            BorderThickness="1">
+                            RenderOptions.BitmapScalingMode="Linear">
                         <Border.Background>
                             <ImageBrush Stretch="UniformToFill"
                                         ImageSource="{Binding SampleCoverKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
@@ -209,11 +196,6 @@
                                MaxWidth="132" />
                 </StackPanel>
             </Grid>
-            <DataTemplate.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter TargetName="ArtistArtFrame" Property="BorderBrush" Value="{StaticResource Brush.Border.ControlHover}" />
-                </Trigger>
-            </DataTemplate.Triggers>
         </DataTemplate>
     </UserControl.Resources>
 
@@ -236,8 +218,6 @@
         <Border Padding="36,32"
                 CornerRadius="{StaticResource Radius.Sheet}"
                 Background="{StaticResource Brush.Surface}"
-                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                BorderThickness="1"
                 HorizontalAlignment="Left"
                 MaxWidth="560"
                 Visibility="{Binding Home.IsEmptyLibrary, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -328,8 +308,6 @@
                                     Padding="8"
                                     CornerRadius="{StaticResource Radius.Card}"
                                     Background="{StaticResource Brush.Surface}"
-                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                    BorderThickness="1"
                                     Cursor="Hand"
                                     helpers:FluidBehaviors.EnablePressScale="True"
                                     PreviewMouseLeftButtonDown="DraggableCard_PreviewMouseLeftButtonDown"
@@ -344,13 +322,9 @@
 
                                     <Grid Grid.Column="0" Width="48" Height="48">
                                         <Border CornerRadius="{StaticResource Radius.Control}"
-                                                Background="{StaticResource Brush.Elevated}"
-                                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                BorderThickness="1" />
+                                                Background="{StaticResource Brush.Elevated}" />
                                         <Border CornerRadius="{StaticResource Radius.Control}"
-                                                RenderOptions.BitmapScalingMode="Linear"
-                                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                BorderThickness="1">
+                                                RenderOptions.BitmapScalingMode="Linear">
                                             <Border.Background>
                                                 <ImageBrush Stretch="UniformToFill"
                                                             ImageSource="{Binding CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Mini}" />
@@ -386,7 +360,6 @@
                             <DataTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="TrackCardBd" Property="Background" Value="{StaticResource Brush.Elevated}" />
-                                    <Setter TargetName="TrackCardBd" Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
                                     <Setter TargetName="PlayOverlay" Property="Opacity" Value="1" />
                                 </Trigger>
                             </DataTemplate.Triggers>

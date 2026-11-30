@@ -260,8 +260,20 @@ public class Phase4VerificationTests
                 _ => $"Line {i:D3}: Short vocal anchor"
             });
 
-            // 3 instrumental gaps >= 5 s -> 120 vocal + 3 gap markers = 123 lines
-            t += (i == 15 || i == 45 || i == 85) ? 7.0 : 2.1;
+            // 3 explicit instrumental gaps >= 3 s -> 120 vocal + 3 gap markers = 123 lines
+            if (i == 15 || i == 45 || i == 85)
+            {
+                double bTime = t + 2.1;
+                int bMins = (int)(bTime / 60.0);
+                double bSecs = bTime - (bMins * 60.0);
+                sb.AppendFormat(CultureInfo.InvariantCulture, "[{0:D2}:{1:00.00}]", bMins, bSecs);
+                sb.AppendLine();
+                t += 7.0;
+            }
+            else
+            {
+                t += 2.1;
+            }
         }
         return sb.ToString();
     }

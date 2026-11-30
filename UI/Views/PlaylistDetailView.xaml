@@ -27,9 +27,7 @@
                     <!-- 270x270 Hero Cover Art (CornerRadius=14px via ImageBrush, Zero DropShadowEffect) -->
                     <Grid Grid.Column="0" Width="270" Height="270">
                         <Border CornerRadius="{StaticResource Radius.HeroArt}"
-                                Background="{StaticResource Brush.Surface}"
-                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                BorderThickness="1">
+                                Background="{StaticResource Brush.Surface}">
                             <Path Width="56" Height="46" Stretch="Uniform"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                   Stroke="{StaticResource Brush.Icon.Muted}"
@@ -37,9 +35,7 @@
                                   Data="M2,5 L26,5 M2,15 L26,15 M2,25 L16,25" />
                         </Border>
                         <Border CornerRadius="{StaticResource Radius.HeroArt}"
-                                RenderOptions.BitmapScalingMode="HighQuality"
-                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                BorderThickness="1">
+                                RenderOptions.BitmapScalingMode="HighQuality">
                             <Border.Background>
                                 <ImageBrush Stretch="UniformToFill"
                                             ImageSource="{Binding SelectedPlaylistCoverKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Large}" />
@@ -49,8 +45,6 @@
 
                     <!-- Right Metadata & Primary Action Cluster (Bottom-Anchored) -->
                     <StackPanel Grid.Column="1" Margin="28,0,0,0" VerticalAlignment="Bottom">
-                        <TextBlock Text="PLAYLIST" Style="{StaticResource Text.Eyebrow}" Margin="0,0,0,6" />
-
                         <!-- Title Display OR Inline Rename Editor -->
                         <TextBlock x:Name="TitleDisplay"
                                    Text="{Binding SelectedPlaylist.Name, FallbackValue='Playlist'}"
@@ -113,8 +107,6 @@
                 <Border Padding="28,24"
                         CornerRadius="{StaticResource Radius.Sheet}"
                         Background="{StaticResource Brush.Surface}"
-                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                        BorderThickness="1"
                         Visibility="{Binding SelectedPlaylistTracks.Count, Converter={StaticResource NumberToVisibilityConverter}, ConverterParameter=Inverse}">
                     <TextBlock Text="This playlist is empty. Drag tracks or albums from Home, Songs, Albums, or Artists onto this playlist in the left sidebar."
                                Style="{StaticResource Text.Body}"
@@ -123,9 +115,7 @@
                 </Border>
 
                 <!-- Playlist Tracklist (40px rows with 32x32 Art + Remove Button) -->
-                <Border BorderBrush="{StaticResource Brush.Border.Hairline}"
-                        BorderThickness="0,1,0,0"
-                        Visibility="{Binding SelectedPlaylistTracks.Count, Converter={StaticResource NumberToVisibilityConverter}}">
+                <Border Visibility="{Binding SelectedPlaylistTracks.Count, Converter={StaticResource NumberToVisibilityConverter}}">
                     <ListBox x:Name="PlaylistTracksList"
                              Style="{StaticResource Style.ListBox.Inline}"
                              ItemsSource="{Binding SelectedPlaylistTracks}"
@@ -189,8 +179,6 @@
                                         <ControlTemplate TargetType="ListBoxItem">
                                             <Border x:Name="RowBd"
                                                     Background="{TemplateBinding Background}"
-                                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                    BorderThickness="0,0,0,0.5"
                                                     CornerRadius="{StaticResource Radius.Small}"
                                                     Padding="{TemplateBinding Padding}">
                                                 <Grid>
@@ -282,13 +270,9 @@
                                     <!-- 32x32 Rounded 4px Art -->
                                     <Grid Grid.Column="1" Width="32" Height="32">
                                         <Border CornerRadius="{StaticResource Radius.Small}"
-                                                Background="{StaticResource Brush.Elevated}"
-                                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                BorderThickness="1" />
+                                                Background="{StaticResource Brush.Elevated}" />
                                         <Border CornerRadius="{StaticResource Radius.Small}"
-                                                RenderOptions.BitmapScalingMode="HighQuality"
-                                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                BorderThickness="1">
+                                                RenderOptions.BitmapScalingMode="HighQuality">
                                             <Border.Background>
                                                 <ImageBrush Stretch="UniformToFill"
                                                             ImageSource="{Binding CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Mini}" />
@@ -379,9 +363,7 @@
                 Opacity="0"
                 Visibility="Collapsed"
                 Padding="30,0"
-                Background="{StaticResource Brush.DockBackground}"
-                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                BorderThickness="0,0,0,1">
+                Background="{StaticResource Brush.DockSurface}">
             <Grid MaxWidth="{StaticResource Width.MaxContent}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />

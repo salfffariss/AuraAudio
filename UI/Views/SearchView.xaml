@@ -15,8 +15,6 @@
             <Setter Property="Margin" Value="0,0,8,0" />
             <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Brush.Border.Hairline}" />
-            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="FontFamily" Value="{StaticResource Font.Primary}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="Medium" />
@@ -27,8 +25,6 @@
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="Bd"
                                 Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="14"
                                 Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="True">
@@ -37,12 +33,10 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Elevated}" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
                                 <Setter Property="Foreground" Value="{StaticResource Brush.Text.Peak}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Selected.PillFill}" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Selected.PillFill}" />
                                 <Setter Property="Foreground" Value="{StaticResource Brush.Selected.PillInk}" />
                                 <Setter Property="FontWeight" Value="Bold" />
                             </Trigger>
@@ -58,6 +52,10 @@
                   Margin="0,0,14,16"
                   Background="Transparent"
                   Cursor="Hand"
+                  Focusable="True"
+                  FocusVisualStyle="{StaticResource Style.FocusVisual.Monochrome}"
+                  AutomationProperties.Name="{Binding Title}"
+                  KeyDown="SearchAlbum_KeyDown"
                   MouseLeftButtonUp="SearchAlbum_MouseLeftButtonUp">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="164" />
@@ -65,13 +63,9 @@
                 </Grid.RowDefinitions>
                 <Grid Grid.Row="0" Width="164" Height="164" helpers:FluidBehaviors.EnablePressScale="True">
                     <Border CornerRadius="{StaticResource Radius.Card}"
-                            Background="{StaticResource Brush.Surface}"
-                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                            BorderThickness="1" />
+                            Background="{StaticResource Brush.Surface}" />
                     <Border CornerRadius="{StaticResource Radius.Card}"
-                            RenderOptions.BitmapScalingMode="HighQuality"
-                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                            BorderThickness="1">
+                            RenderOptions.BitmapScalingMode="HighQuality">
                         <Border.Background>
                             <ImageBrush Stretch="UniformToFill"
                                         ImageSource="{Binding CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
@@ -91,16 +85,16 @@
                         Margin="0,0,16,16"
                         Background="Transparent"
                         Cursor="Hand"
+                        Focusable="True"
+                        FocusVisualStyle="{StaticResource Style.FocusVisual.Monochrome}"
+                        AutomationProperties.Name="{Binding Name}"
+                        KeyDown="SearchArtist_KeyDown"
                         MouseLeftButtonUp="SearchArtist_MouseLeftButtonUp">
                 <Grid Width="128" Height="128" HorizontalAlignment="Center" helpers:FluidBehaviors.EnablePressScale="True">
                     <Border CornerRadius="64"
-                            Background="{StaticResource Brush.Surface}"
-                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                            BorderThickness="1" />
+                            Background="{StaticResource Brush.Surface}" />
                     <Border CornerRadius="64"
-                            RenderOptions.BitmapScalingMode="HighQuality"
-                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                            BorderThickness="1">
+                            RenderOptions.BitmapScalingMode="HighQuality">
                         <Border.Background>
                             <ImageBrush Stretch="UniformToFill"
                                         ImageSource="{Binding SampleCoverKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
@@ -205,9 +199,7 @@
                                         <Border x:Name="BrickBd"
                                                 Padding="18,16"
                                                 CornerRadius="{StaticResource Radius.Card}"
-                                                Background="{StaticResource Brush.Surface}"
-                                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                BorderThickness="1">
+                                                Background="{StaticResource Brush.Surface}">
                                             <Grid>
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="*" />
@@ -219,9 +211,7 @@
                                                         VerticalAlignment="Top"
                                                         Padding="8,3"
                                                         CornerRadius="{StaticResource Radius.Badge}"
-                                                        Background="{StaticResource Brush.Elevated}"
-                                                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                        BorderThickness="1">
+                                                        Background="{StaticResource Brush.Elevated}">
                                                     <TextBlock Text="{Binding CountBadge}"
                                                                Style="{StaticResource Text.TabularMono}"
                                                                FontSize="10"
@@ -244,7 +234,6 @@
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="BrickBd" Property="Background" Value="{StaticResource Brush.Elevated}" />
-                                                <Setter TargetName="BrickBd" Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -261,8 +250,6 @@
             <Border Padding="28,24"
                     CornerRadius="{StaticResource Radius.Sheet}"
                     Background="{StaticResource Brush.Surface}"
-                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                    BorderThickness="1"
                     Visibility="{Binding Search.ShowNoResults, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel>
                     <TextBlock Text="No matching results"
@@ -294,20 +281,18 @@
                     <Border Padding="18"
                             CornerRadius="{StaticResource Radius.Card}"
                             Background="{StaticResource Brush.Surface}"
-                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                            BorderThickness="1"
                             Cursor="Hand"
+                            Focusable="True"
+                            FocusVisualStyle="{StaticResource Style.FocusVisual.Monochrome}"
+                            AutomationProperties.Name="{Binding Search.TopResult.Title}"
+                            KeyDown="TopResultCard_KeyDown"
                             MouseLeftButtonUp="TopResultCard_MouseLeftButtonUp">
                         <StackPanel>
                             <Grid Width="96" Height="96" HorizontalAlignment="Left" Margin="0,0,0,14">
                                 <Border CornerRadius="{StaticResource Radius.Card}"
-                                        Background="{StaticResource Brush.Elevated}"
-                                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                        BorderThickness="1" />
+                                        Background="{StaticResource Brush.Elevated}" />
                                 <Border CornerRadius="{StaticResource Radius.Card}"
-                                        RenderOptions.BitmapScalingMode="HighQuality"
-                                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                        BorderThickness="1">
+                                        RenderOptions.BitmapScalingMode="HighQuality">
                                     <Border.Background>
                                         <ImageBrush Stretch="UniformToFill"
                                                     ImageSource="{Binding Search.TopResult.CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
@@ -350,7 +335,7 @@
                 <!-- Matching Songs List (Inline non-scrolling ListBox) -->
                 <StackPanel Grid.Column="1">
                     <TextBlock Text="Songs" Style="{StaticResource Text.Title2}" Margin="0,0,0,12" />
-                    <Border BorderBrush="{StaticResource Brush.Border.Hairline}" BorderThickness="0,1,0,0">
+                    <Border>
                         <ListBox Style="{StaticResource Style.ListBox.Inline}"
                                  ItemsSource="{Binding Search.MatchingTracks}"
                                  AlternationCount="2"
@@ -405,8 +390,6 @@
                                             <ControlTemplate TargetType="ListBoxItem">
                                                 <Border x:Name="RowBd"
                                                         Background="{TemplateBinding Background}"
-                                                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                        BorderThickness="0,0,0,0.5"
                                                         CornerRadius="{StaticResource Radius.Small}"
                                                         Padding="{TemplateBinding Padding}">
                                                     <ContentPresenter VerticalAlignment="Center" />
@@ -439,13 +422,9 @@
 
                                         <Grid Grid.Column="0" Width="32" Height="32">
                                             <Border CornerRadius="{StaticResource Radius.Small}"
-                                                    Background="{StaticResource Brush.Elevated}"
-                                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                    BorderThickness="1" />
+                                                    Background="{StaticResource Brush.Elevated}" />
                                             <Border CornerRadius="{StaticResource Radius.Small}"
-                                                    RenderOptions.BitmapScalingMode="HighQuality"
-                                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                    BorderThickness="1">
+                                                    RenderOptions.BitmapScalingMode="HighQuality">
                                                 <Border.Background>
                                                     <ImageBrush Stretch="UniformToFill"
                                                                 ImageSource="{Binding CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Mini}" />
@@ -479,9 +458,7 @@
                                                 Padding="5,2"
                                                 VerticalAlignment="Center"
                                                 CornerRadius="{StaticResource Radius.Badge}"
-                                                Background="{StaticResource Brush.Surface}"
-                                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                BorderThickness="1">
+                                                Background="{StaticResource Brush.Elevated}">
                                             <TextBlock Text="{Binding StreamSpec.FormattedBadge}" Style="{StaticResource Text.TabularMono}" FontSize="10" />
                                         </Border>
 
@@ -543,9 +520,7 @@
                                         <Border x:Name="PlBd"
                                                 Padding="{TemplateBinding Padding}"
                                                 CornerRadius="{StaticResource Radius.Card}"
-                                                Background="{StaticResource Brush.Surface}"
-                                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                BorderThickness="1">
+                                                Background="{StaticResource Brush.Surface}">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Name}" Style="{StaticResource Text.BodyEmph}" Foreground="{StaticResource Brush.Text.Peak}" />
                                                 <TextBlock Text="{Binding SummaryText}" Style="{StaticResource Text.Footnote}" Margin="0,2,0,0" />
@@ -554,7 +529,6 @@
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="PlBd" Property="Background" Value="{StaticResource Brush.Elevated}" />
-                                                <Setter TargetName="PlBd" Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>

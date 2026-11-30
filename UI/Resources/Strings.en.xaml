@@ -75,22 +75,34 @@
     <sys:String x:Key="Str_Player_DspResampling">Mixer / Resampling Active</sys:String>
 
     <!-- Context Menu -->
-    <sys:String x:Key="Str_Ctx_PlayNow">Play Track Now</sys:String>
+    <sys:String x:Key="Str_Ctx_Play">Play</sys:String>
+    <sys:String x:Key="Str_Ctx_PlayNow">Play Now</sys:String>
     <sys:String x:Key="Str_Ctx_PlayNext">Play Next</sys:String>
     <sys:String x:Key="Str_Ctx_AddToQueue">Add to Queue</sys:String>
     <sys:String x:Key="Str_Ctx_AddToPlaylist">Add to Playlist...</sys:String>
-    <sys:String x:Key="Str_Ctx_InspectAuthenticity">Inspect Audio Authenticity...</sys:String>
+    <sys:String x:Key="Str_Ctx_GoToArtist">Go to Artist</sys:String>
+    <sys:String x:Key="Str_Ctx_GoToAlbum">Go to Album</sys:String>
+    <sys:String x:Key="Str_Ctx_GetInfo">Get Info</sys:String>
+    <sys:String x:Key="Str_Ctx_InspectAuthenticity">Inspect Audio Authenticity</sys:String>
     <sys:String x:Key="Str_Ctx_OpenFileLocation">Open File Location</sys:String>
+    <sys:String x:Key="Str_Ctx_ShowInExplorer">Show in Explorer</sys:String>
     <sys:String x:Key="Str_Ctx_RemoveFromQueue">Remove from Queue</sys:String>
+    <sys:String x:Key="Str_Ctx_RemoveFromQueueTip">Remove from Queue (Del)</sys:String>
     <sys:String x:Key="Str_Ctx_RemoveFromPlaylist">Remove from Playlist</sys:String>
     <sys:String x:Key="Str_Ctx_MoveUp">Move Up</sys:String>
     <sys:String x:Key="Str_Ctx_MoveDown">Move Down</sys:String>
+    <sys:String x:Key="Str_Ctx_MoreOptions">More options</sys:String>
 
     <!-- Queue View -->
     <sys:String x:Key="Str_Queue_Badge">Play Queue</sys:String>
     <sys:String x:Key="Str_Queue_Title">Play Queue</sys:String>
     <sys:String x:Key="Str_Queue_PlayingNext">Playing Next</sys:String>
-    <sys:String x:Key="Str_Queue_NowPlaying">NOW PLAYING</sys:String>
+    <sys:String x:Key="Str_Queue_History">History</sys:String>
+    <sys:String x:Key="Str_Queue_UpNext">Up Next</sys:String>
+    <sys:String x:Key="Str_Queue_RecentlyPlayed">Recently Played</sys:String>
+    <sys:String x:Key="Str_Queue_Reset">Reset</sys:String>
+    <sys:String x:Key="Str_Queue_ResetTip">Clear listening history</sys:String>
+    <sys:String x:Key="Str_Queue_NowPlaying">Now Playing</sys:String>
     <sys:String x:Key="Str_Queue_DrawerTip">Toggle Playing Next Queue (Q)</sys:String>
     <sys:String x:Key="Str_Queue_SavePlaylist">Save as Playlist</sys:String>
     <sys:String x:Key="Str_Queue_ExportM3u">Export M3U8</sys:String>
@@ -98,6 +110,10 @@
     <sys:String x:Key="Str_Queue_Clear">Clear</sys:String>
     <sys:String x:Key="Str_Queue_EmptyTitle">Your play queue is empty</sys:String>
     <sys:String x:Key="Str_Queue_EmptyDesc">Right-click a song in your library and choose Add to Queue, or click Play All to start listening.</sys:String>
+    <sys:String x:Key="Str_Queue_EmptyShortTitle">Queue is empty</sys:String>
+    <sys:String x:Key="Str_Queue_EmptyShortDesc">Play a track, album, or playlist to build Playing Next.</sys:String>
+    <sys:String x:Key="Str_History_EmptyTitle">No listening history yet</sys:String>
+    <sys:String x:Key="Str_History_EmptyDesc">Tracks you play are recorded here for one-click replay.</sys:String>
     <sys:String x:Key="Str_Queue_BrowseLibraryBtn">Browse Music Library</sys:String>
 
     <!-- Album Detail View -->
@@ -272,4 +288,74 @@
     <sys:String x:Key="Str_NP_SignalNodeEndpoint">4. DAC Endpoint</sys:String>
     <sys:String x:Key="Str_NP_LyricsTitle">Embedded Lyrics</sys:String>
     <sys:String x:Key="Str_NP_ExpandTip">Open track details &amp; mastering credits</sys:String>
+
+    <!-- Accessibility Names, Dynamic States & Tooltips -->
+    <sys:String x:Key="Str_A11y_Play">Play</sys:String>
+    <sys:String x:Key="Str_A11y_Pause">Pause</sys:String>
+    <sys:String x:Key="Str_A11y_PlayTip">Play (Space)</sys:String>
+    <sys:String x:Key="Str_A11y_PauseTip">Pause (Space)</sys:String>
+    <sys:String x:Key="Str_A11y_Mute">Mute</sys:String>
+    <sys:String x:Key="Str_A11y_Unmute">Unmute</sys:String>
+    <sys:String x:Key="Str_A11y_MuteTip">Mute (M)</sys:String>
+    <sys:String x:Key="Str_A11y_UnmuteTip">Unmute (M)</sys:String>
+    <sys:String x:Key="Str_A11y_PrevTrack">Previous track</sys:String>
+    <sys:String x:Key="Str_A11y_PrevTrackTip">Previous Track (Ctrl+Left)</sys:String>
+    <sys:String x:Key="Str_A11y_NextTrack">Next track</sys:String>
+    <sys:String x:Key="Str_A11y_NextTrackTip">Next Track (Ctrl+Right)</sys:String>
+    <sys:String x:Key="Str_A11y_Volume">Volume</sys:String>
+    <sys:String x:Key="Str_A11y_GetInfo">Get Info</sys:String>
+    <sys:String x:Key="Str_A11y_GetInfoTip">Get Info (Ctrl+I)</sys:String>
+    <sys:String x:Key="Str_A11y_Lyrics">Lyrics</sys:String>
+    <sys:String x:Key="Str_A11y_LyricsTip">Lyrics (Ctrl+Shift+L)</sys:String>
+    <sys:String x:Key="Str_A11y_Queue">Playing Next Queue</sys:String>
+    <sys:String x:Key="Str_A11y_QueueTip">Playing Next Queue (Ctrl+U)</sys:String>
+    <sys:String x:Key="Str_A11y_MiniPlayer">Mini-Player</sys:String>
+    <sys:String x:Key="Str_A11y_MiniPlayerTip">Mini-Player (Ctrl+Shift+M)</sys:String>
+    <sys:String x:Key="Str_A11y_FullScreen">Full-Screen Player</sys:String>
+    <sys:String x:Key="Str_A11y_FullScreenTip">Full-Screen Player (Ctrl+Shift+F)</sys:String>
+    <sys:String x:Key="Str_A11y_ExitFullScreen">Exit Full-Screen</sys:String>
+    <sys:String x:Key="Str_A11y_ExitFullScreenTip">Exit Full-Screen (Esc)</sys:String>
+    <sys:String x:Key="Str_A11y_ToggleSidebar">Toggle sidebar</sys:String>
+    <sys:String x:Key="Str_A11y_BackTip">Back (Alt+Left)</sys:String>
+    <sys:String x:Key="Str_A11y_ForwardTip">Forward (Alt+Right)</sys:String>
+    <sys:String x:Key="Str_A11y_SearchLibrary">Search library</sys:String>
+    <sys:String x:Key="Str_A11y_ClearSearch">Clear search</sys:String>
+    <sys:String x:Key="Str_A11y_FilterArtists">Filter artists</sys:String>
+    <sys:String x:Key="Str_A11y_ClearFilter">Clear filter</sys:String>
+    <sys:String x:Key="Str_A11y_Minimize">Minimize</sys:String>
+    <sys:String x:Key="Str_A11y_MaximizeRestore">Maximize or Restore</sys:String>
+    <sys:String x:Key="Str_A11y_Close">Close</sys:String>
+    <sys:String x:Key="Str_A11y_ClosePaneTip">Close Pane (Esc)</sys:String>
+    <sys:String x:Key="Str_A11y_CloseSheetTip">Close (Esc)</sys:String>
+    <sys:String x:Key="Str_A11y_CancelEscTip">Cancel (Esc)</sys:String>
+    <sys:String x:Key="Str_A11y_SignalPath">Bit-Perfect Signal Path</sys:String>
+    <sys:String x:Key="Str_A11y_NewPlaylist">New Playlist</sys:String>
+    <sys:String x:Key="Str_A11y_TogglePlaylists">Expand or Collapse Playlists</sys:String>
+    <sys:String x:Key="Str_A11y_ToggleLyricsSplit">Toggle Lyrics Split View (Ctrl+Shift+L)</sys:String>
+    <sys:String x:Key="Str_A11y_NoLyricsSplitTip">No lyrics available for this track. Import in Get Info or Lyrics pane.</sys:String>
+    <sys:String x:Key="Str_A11y_SwitchToAlbumView">Switch to Album View</sys:String>
+    <sys:String x:Key="Str_A11y_ToggleMiniViewMode">Toggle Compact or Album View</sys:String>
+    <sys:String x:Key="Str_A11y_ReturnToMainTip">Return to Full Window (Esc)</sys:String>
+    <sys:String x:Key="Str_A11y_ToggleLyricsTray">Toggle Lyrics Tray</sys:String>
+    <sys:String x:Key="Str_A11y_ToggleQueueTray">Toggle Queue Tray</sys:String>
+    <sys:String x:Key="Str_A11y_ScrollLeft">Scroll left</sys:String>
+    <sys:String x:Key="Str_A11y_ScrollRight">Scroll right</sys:String>
+    <sys:String x:Key="Str_A11y_SeekSlider">Playback position</sys:String>
+    <sys:String x:Key="Str_A11y_VolumeSlider">Volume level</sys:String>
+    <sys:String x:Key="Str_A11y_ImportLyrics">Import .lrc lyrics file</sys:String>
+    <sys:String x:Key="Str_A11y_ImportLyricsTip">Import or replace .lrc / lyrics file</sys:String>
+
+    <!-- Inspector & Info Sheet Headings (Title/Sentence Case Preserving Technical Acronyms) -->
+    <sys:String x:Key="Str_Inspect_SpectrumHeading">Nyquist FFT Spectrum (dBFS vs kHz)</sys:String>
+    <sys:String x:Key="Str_Inspect_CardContainer">Container &amp; Codec</sys:String>
+    <sys:String x:Key="Str_Inspect_CardBandwidth">Frequency Bandwidth</sys:String>
+    <sys:String x:Key="Str_Inspect_CardBitDepth">Bit Depth &amp; LSB Entropy</sys:String>
+    <sys:String x:Key="Str_Inspect_CardOutput">Hardware Output Path</sys:String>
+    <sys:String x:Key="Str_Inspect_MetricNyquist">Nyquist Limit</sys:String>
+    <sys:String x:Key="Str_Inspect_MetricCutoff">Detected Cutoff</sys:String>
+    <sys:String x:Key="Str_Inspect_MetricLsbActivity">LSB Activity</sys:String>
+    <sys:String x:Key="Str_Inspect_MetricLsbEntropy">LSB Entropy</sys:String>
+    <sys:String x:Key="Str_Inspect_MetricSampledAt">Sampled At</sys:String>
+    <sys:String x:Key="Str_Info_FileSpecsHeading">File Format Specifications</sys:String>
+    <sys:String x:Key="Str_Info_SignalChainHeading">Active Bit-Perfect Signal Chain</sys:String>
 </ResourceDictionary>
