@@ -31,9 +31,7 @@
                             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
 
-    <Border Background="{StaticResource Brush.Rail}"
-            BorderBrush="{StaticResource Brush.Border.Control}"
-            BorderThickness="1">
+    <Border Background="{StaticResource Brush.Rail}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition x:Name="PlayerStageRow" Height="158" />
@@ -82,15 +80,14 @@
                                 Background="Transparent"
                                 Cursor="Hand"
                                 FocusVisualStyle="{StaticResource Style.FocusVisual.Monochrome}"
+                                AutomationProperties.Name="{DynamicResource Str_A11y_SwitchToAlbumView}"
                                 Command="{Binding Presentation.ToggleMiniPlayerViewModeCommand}"
-                                ToolTip="Switch to Album View">
+                                ToolTip="{DynamicResource Str_A11y_SwitchToAlbumView}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Grid Width="56" Height="56">
                                         <Border CornerRadius="{StaticResource Radius.Card}"
-                                                Background="{StaticResource Brush.Surface}"
-                                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                BorderThickness="1">
+                                                Background="{StaticResource Brush.Surface}">
                                             <Path Width="18" Height="18" Stretch="Uniform"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                                   Stroke="{StaticResource Brush.Icon.Muted}"
@@ -98,9 +95,7 @@
                                                   Data="M6,14 A2,2 0 1 1 2,14 A2,2 0 1 1 6,14 M6,14 L6,3 L15,1.5 L15,12 M15,12 A2,2 0 1 1 11,12 A2,2 0 1 1 15,12" />
                                         </Border>
                                         <Border CornerRadius="{StaticResource Radius.Card}"
-                                                RenderOptions.BitmapScalingMode="HighQuality"
-                                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                BorderThickness="1">
+                                                RenderOptions.BitmapScalingMode="HighQuality">
                                             <Border.Background>
                                                 <ImageBrush Stretch="UniformToFill"
                                                             ImageSource="{Binding CurrentTrack.CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Mini}" />
@@ -121,11 +116,9 @@
                                        Foreground="{StaticResource Brush.Text.Secondary}"
                                        Margin="0,1,0,2" />
                             <Border HorizontalAlignment="Left"
-                                    Padding="5,1"
+                                    Padding="6,2"
                                     CornerRadius="{StaticResource Radius.Badge}"
-                                    Background="{StaticResource Brush.Surface}"
-                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                    BorderThickness="1">
+                                    Background="{StaticResource Brush.Elevated}">
                                 <TextBlock Text="{Binding LcdSpecBadge}"
                                            Style="{StaticResource Text.TabularMono}"
                                            FontSize="9"
@@ -152,6 +145,7 @@
                         <Slider x:Name="CompactScrubber"
                                 Grid.Column="1"
                                 Style="{StaticResource Style.Slider.MonochromeScrubber}"
+                                AutomationProperties.Name="{DynamicResource Str_A11y_SeekSlider}"
                                 helpers:FluidBehaviors.EnableDirectScrub="True"
                                 Minimum="0"
                                 Maximum="{Binding SeekSliderMaximum}"
@@ -186,8 +180,9 @@
                             <Button Grid.Column="0"
                                     Style="{StaticResource Style.Button.Icon}"
                                     Width="24" Height="24"
+                                    AutomationProperties.Name="{Binding MuteAccessibleName}"
                                     Command="{Binding ToggleMuteCommand}"
-                                    ToolTip="Mute / Unmute">
+                                    ToolTip="{Binding MuteToolTip}">
                                 <Path Width="12" Height="10" Stretch="Uniform"
                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                       StrokeThickness="1.3"
@@ -196,6 +191,7 @@
                             <Slider Grid.Column="1"
                                     Margin="4,0,4,0"
                                     Style="{StaticResource Style.Slider.MonochromeVolume}"
+                                    AutomationProperties.Name="{DynamicResource Str_A11y_VolumeSlider}"
                                     Minimum="0"
                                     Maximum="1"
                                     Value="{Binding Volume, Mode=TwoWay}" />
@@ -208,8 +204,9 @@
                                     VerticalAlignment="Center">
                             <Button Style="{StaticResource Style.Button.Icon}"
                                     Width="28" Height="28"
+                                    AutomationProperties.Name="{DynamicResource Str_A11y_PrevTrack}"
                                     Command="{Binding PreviousTrackCommand}"
-                                    ToolTip="Previous Track">
+                                    ToolTip="{DynamicResource Str_A11y_PrevTrackTip}">
                                 <Path Width="12" Height="10" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                       Data="M0,1 L2,1 L2,10 L0,10 Z M12,1 L3.5,5.5 L12,10 Z" />
@@ -218,8 +215,10 @@
                             <Button Style="{StaticResource Style.Button.RoundPlay}"
                                     Width="32" Height="32"
                                     Margin="6,0"
+                                    AutomationProperties.AutomationId="Aura.MiniPlayer.PlayPause"
+                                    AutomationProperties.Name="{Binding PlayPauseAccessibleName}"
                                     Command="{Binding TogglePlayPauseCommand}"
-                                    ToolTip="Play / Pause (Space)">
+                                    ToolTip="{Binding PlayPauseToolTip}">
                                 <Grid>
                                     <Path Width="11" Height="12" Margin="2,0,0,0" Stretch="Uniform"
                                           Fill="{StaticResource Brush.Icon.OnWhite}"
@@ -234,8 +233,9 @@
 
                             <Button Style="{StaticResource Style.Button.Icon}"
                                     Width="28" Height="28"
+                                    AutomationProperties.Name="{DynamicResource Str_A11y_NextTrack}"
                                     Command="{Binding NextTrackCommand}"
-                                    ToolTip="Next Track">
+                                    ToolTip="{DynamicResource Str_A11y_NextTrackTip}">
                                 <Path Width="12" Height="10" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                       Data="M0,1 L8.5,5.5 L0,10 Z M10,1 L12,1 L12,10 L10,10 Z" />
@@ -247,8 +247,9 @@
                             <ToggleButton Style="{StaticResource Style.Toggle.Dock}"
                                           Width="28" Height="28"
                                           AutomationProperties.AutomationId="Aura.MiniPlayer.LyricsTray"
+                                          AutomationProperties.Name="{DynamicResource Str_A11y_Lyrics}"
                                           IsChecked="{Binding Presentation.IsMiniPlayerLyricsActive, Mode=TwoWay}"
-                                          ToolTip="Toggle Lyrics Tray">
+                                          ToolTip="{DynamicResource Str_A11y_ToggleLyricsTray}">
                                 <Path Width="13" Height="12" Stretch="Uniform"
                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
                                       StrokeThickness="1.3"
@@ -259,8 +260,9 @@
                                           Width="28" Height="28"
                                           Margin="4,0,0,0"
                                           AutomationProperties.AutomationId="Aura.MiniPlayer.QueueTray"
+                                          AutomationProperties.Name="{DynamicResource Str_A11y_Queue}"
                                           IsChecked="{Binding Presentation.IsMiniPlayerQueueActive, Mode=TwoWay}"
-                                          ToolTip="Toggle Queue Tray">
+                                          ToolTip="{DynamicResource Str_A11y_ToggleQueueTray}">
                                 <Path Width="13" Height="11" Stretch="Uniform"
                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
                                       StrokeThickness="1.3"
@@ -306,9 +308,7 @@
 
                         <Border Padding="12,10"
                                 CornerRadius="{StaticResource Radius.Sheet}"
-                                Background="{StaticResource Brush.DockBackground}"
-                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                BorderThickness="1">
+                                Background="{StaticResource Brush.DockBackground}">
                             <StackPanel>
                                 <TextBlock Text="{Binding CurrentTrack.Title, TargetNullValue='AuraAudio Ready', FallbackValue='AuraAudio Ready'}"
                                            Style="{StaticResource Text.Subheadline}"
@@ -335,6 +335,7 @@
                                     <Slider x:Name="AlbumScrubber"
                                             Grid.Column="1"
                                             Style="{StaticResource Style.Slider.MonochromeScrubber}"
+                                            AutomationProperties.Name="{DynamicResource Str_A11y_SeekSlider}"
                                             helpers:FluidBehaviors.EnableDirectScrub="True"
                                             Minimum="0"
                                             Maximum="{Binding SeekSliderMaximum}"
@@ -356,8 +357,9 @@
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
                                         <ToggleButton Style="{StaticResource Style.Toggle.Dock}"
                                                       Width="28" Height="28"
+                                                      AutomationProperties.Name="{DynamicResource Str_A11y_Lyrics}"
                                                       IsChecked="{Binding Presentation.IsMiniPlayerLyricsActive, Mode=TwoWay}"
-                                                      ToolTip="Toggle Lyrics Tray">
+                                                      ToolTip="{DynamicResource Str_A11y_ToggleLyricsTray}">
                                             <Path Width="13" Height="12" Stretch="Uniform"
                                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
                                                   StrokeThickness="1.3"
@@ -366,8 +368,9 @@
                                         <ToggleButton Style="{StaticResource Style.Toggle.Dock}"
                                                       Width="28" Height="28"
                                                       Margin="4,0,0,0"
+                                                      AutomationProperties.Name="{DynamicResource Str_A11y_Queue}"
                                                       IsChecked="{Binding Presentation.IsMiniPlayerQueueActive, Mode=TwoWay}"
-                                                      ToolTip="Toggle Queue Tray">
+                                                      ToolTip="{DynamicResource Str_A11y_ToggleQueueTray}">
                                             <Path Width="13" Height="11" Stretch="Uniform"
                                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
                                                   StrokeThickness="1.3"
@@ -378,7 +381,9 @@
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                         <Button Style="{StaticResource Style.Button.Icon}"
                                                 Width="28" Height="28"
-                                                Command="{Binding PreviousTrackCommand}">
+                                                AutomationProperties.Name="{DynamicResource Str_A11y_PrevTrack}"
+                                                Command="{Binding PreviousTrackCommand}"
+                                                ToolTip="{DynamicResource Str_A11y_PrevTrackTip}">
                                             <Path Width="12" Height="10" Stretch="Uniform"
                                                   Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                                   Data="M0,1 L2,1 L2,10 L0,10 Z M12,1 L3.5,5.5 L12,10 Z" />
@@ -386,7 +391,10 @@
                                         <Button Style="{StaticResource Style.Button.RoundPlay}"
                                                 Width="34" Height="34"
                                                 Margin="8,0"
-                                                Command="{Binding TogglePlayPauseCommand}">
+                                                AutomationProperties.AutomationId="Aura.MiniPlayer.AlbumPlayPause"
+                                                AutomationProperties.Name="{Binding PlayPauseAccessibleName}"
+                                                Command="{Binding TogglePlayPauseCommand}"
+                                                ToolTip="{Binding PlayPauseToolTip}">
                                             <Grid>
                                                 <Path Width="11" Height="12" Margin="2,0,0,0" Stretch="Uniform"
                                                       Fill="{StaticResource Brush.Icon.OnWhite}"
@@ -400,7 +408,9 @@
                                         </Button>
                                         <Button Style="{StaticResource Style.Button.Icon}"
                                                 Width="28" Height="28"
-                                                Command="{Binding NextTrackCommand}">
+                                                AutomationProperties.Name="{DynamicResource Str_A11y_NextTrack}"
+                                                Command="{Binding NextTrackCommand}"
+                                                ToolTip="{DynamicResource Str_A11y_NextTrackTip}">
                                             <Path Width="12" Height="10" Stretch="Uniform"
                                                   Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                                   Data="M0,1 L8.5,5.5 L0,10 Z M10,1 L12,1 L12,10 L10,10 Z" />
@@ -418,15 +428,14 @@
                         Margin="0,8,8,0"
                         Padding="2"
                         CornerRadius="{StaticResource Radius.Card}"
-                        Background="{StaticResource Brush.DockBackground}"
-                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                        BorderThickness="1">
+                        Background="{StaticResource Brush.DockBackground}">
                     <StackPanel Orientation="Horizontal">
                         <Button Style="{StaticResource Style.Button.Icon}"
                                 Width="26" Height="26"
                                 AutomationProperties.AutomationId="Aura.MiniPlayer.ToggleMode"
+                                AutomationProperties.Name="{DynamicResource Str_A11y_ToggleMiniViewMode}"
                                 Command="{Binding Presentation.ToggleMiniPlayerViewModeCommand}"
-                                ToolTip="Toggle Compact / Album View">
+                                ToolTip="{DynamicResource Str_A11y_ToggleMiniViewMode}">
                             <Path Width="12" Height="12" Stretch="Uniform"
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                   StrokeThickness="1.3"
@@ -437,8 +446,9 @@
                                 Width="26" Height="26"
                                 Margin="2,0,0,0"
                                 AutomationProperties.AutomationId="Aura.MiniPlayer.Return"
+                                AutomationProperties.Name="{DynamicResource Str_A11y_ReturnToMainTip}"
                                 Command="{Binding Presentation.CloseMiniPlayerCommand}"
-                                ToolTip="Return to Full Window (Esc)">
+                                ToolTip="{DynamicResource Str_A11y_ReturnToMainTip}">
                             <Path Width="12" Height="12" Stretch="Uniform"
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                   StrokeThickness="1.4"
@@ -456,8 +466,6 @@
                     Height="0"
                     ClipToBounds="True"
                     Background="{StaticResource Brush.Surface}"
-                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                    BorderThickness="0,1,0,0"
                     Visibility="Collapsed">
                 <Grid Height="260" VerticalAlignment="Top">
                     <controls:ImmersiveBackdropControl x:Name="MiniTrayBackdrop"

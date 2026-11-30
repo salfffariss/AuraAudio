@@ -6,7 +6,7 @@
              Background="{StaticResource Brush.Canvas}">
 
     <UserControl.Resources>
-        <!-- SettingContainer Category Card Button (N15 surface, 1px N25 border, r=8px) -->
+        <!-- SettingContainer Category Card Button (N15 surface, r=8px, surface-elevation on hover) -->
         <Style x:Key="Style.SettingsCategoryCard" TargetType="Button">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Margin" Value="0,0,0,8" />
@@ -20,8 +20,6 @@
                                 Padding="18,16"
                                 CornerRadius="{StaticResource Radius.Card}"
                                 Background="{StaticResource Brush.Surface}"
-                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                BorderThickness="1"
                                 SnapsToDevicePixels="True">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -42,7 +40,6 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="CardBd" Property="Background" Value="{StaticResource Brush.Elevated}" />
-                                <Setter TargetName="CardBd" Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -56,8 +53,6 @@
             <Setter Property="Margin" Value="0,0,0,10" />
             <Setter Property="CornerRadius" Value="{StaticResource Radius.Card}" />
             <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Brush.Border.Hairline}" />
-            <Setter Property="BorderThickness" Value="1" />
         </Style>
     </UserControl.Resources>
 
@@ -200,8 +195,6 @@
                                 Padding="3"
                                 CornerRadius="{StaticResource Radius.Card}"
                                 Background="{StaticResource Brush.Rail}"
-                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                BorderThickness="1"
                                 VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
                                 <RadioButton Style="{StaticResource Style.Toggle.Segmented}"
@@ -299,9 +292,7 @@
                                 Padding="3"
                                 VerticalAlignment="Center"
                                 CornerRadius="{StaticResource Radius.Card}"
-                                Background="{StaticResource Brush.Rail}"
-                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                BorderThickness="1">
+                                Background="{StaticResource Brush.Rail}">
                             <StackPanel Orientation="Horizontal">
                                 <RadioButton Style="{StaticResource Style.Toggle.Segmented}"
                                              GroupName="DriverModeRadio"
@@ -322,11 +313,9 @@
                         <Grid>
                             <TextBlock Text="Hardware Buffer Latency" Style="{StaticResource Text.BodyEmph}" Foreground="{StaticResource Brush.Text.Peak}" />
                             <Border HorizontalAlignment="Right"
-                                    Padding="7,2"
+                                    Padding="8,3"
                                     CornerRadius="{StaticResource Radius.Badge}"
-                                    Background="{StaticResource Brush.Elevated}"
-                                    BorderBrush="{StaticResource Brush.Border.Control}"
-                                    BorderThickness="1">
+                                    Background="{StaticResource Brush.Elevated}">
                                 <TextBlock Text="{Binding Settings.HardwareConfig.BufferSafetyBadge}"
                                            Style="{StaticResource Text.TabularMono}"
                                            FontSize="9"
@@ -363,9 +352,7 @@
                                 Padding="3"
                                 VerticalAlignment="Center"
                                 CornerRadius="{StaticResource Radius.Card}"
-                                Background="{StaticResource Brush.Rail}"
-                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                BorderThickness="1">
+                                Background="{StaticResource Brush.Rail}">
                             <StackPanel Orientation="Horizontal">
                                 <RadioButton Style="{StaticResource Style.Toggle.Segmented}"
                                              GroupName="DsdModeRadio"
@@ -390,8 +377,6 @@
                             Padding="12,6"
                             CornerRadius="{StaticResource Radius.Control}"
                             Background="{StaticResource Brush.Elevated}"
-                            BorderBrush="{StaticResource Brush.Border.Control}"
-                            BorderThickness="1"
                             VerticalAlignment="Center"
                             Visibility="{Binding Settings.HardwareConfig.HasStatusMessage, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <TextBlock Text="{Binding Settings.HardwareConfig.StatusMessage}"
@@ -440,9 +425,7 @@
                                     <Border Margin="0,0,0,6"
                                             Padding="12,8"
                                             CornerRadius="{StaticResource Radius.Control}"
-                                            Background="{StaticResource Brush.Rail}"
-                                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                            BorderThickness="1">
+                                            Background="{StaticResource Brush.Rail}">
                                         <Grid>
                                             <TextBlock Text="{Binding}"
                                                        Style="{StaticResource Text.TabularMono}"
@@ -517,9 +500,7 @@
                                     <Border Margin="0,0,0,6"
                                             Padding="12,8"
                                             CornerRadius="{StaticResource Radius.Control}"
-                                            Background="{StaticResource Brush.Rail}"
-                                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                            BorderThickness="1">
+                                            Background="{StaticResource Brush.Rail}">
                                         <Grid>
                                             <TextBlock Text="{Binding}"
                                                        Style="{StaticResource Text.TabularMono}"
@@ -567,8 +548,7 @@
                 </Border>
 
                 <!-- Purge Library -->
-                <Border Style="{StaticResource Style.SettingContainer}"
-                        BorderBrush="{StaticResource Brush.Border.Control}">
+                <Border Style="{StaticResource Style.SettingContainer}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -674,9 +654,7 @@
                                    Margin="0,8,0,14" />
                         <Border Padding="12,10"
                                 CornerRadius="{StaticResource Radius.Control}"
-                                Background="{StaticResource Brush.Rail}"
-                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                BorderThickness="1">
+                                Background="{StaticResource Brush.Rail}">
                             <TextBlock Text="{Binding Settings.EngineStatsSummary}"
                                        Style="{StaticResource Text.TabularMono}"
                                        FontSize="12"

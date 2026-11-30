@@ -19,8 +19,6 @@
                 HorizontalAlignment="Stretch"
                 CornerRadius="{StaticResource Radius.Card}"
                 Background="{StaticResource Brush.Rail}"
-                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                BorderThickness="1"
                 Visibility="{Binding ShowHeaderTabs, ElementName=Root, Converter={StaticResource BooleanToVisibilityConverter}}">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -30,12 +28,12 @@
                 <RadioButton Grid.Column="0"
                              Style="{StaticResource Style.Toggle.Segmented}"
                              GroupName="MiniQueueTabs"
-                             Content="Playing Next"
+                             Content="{DynamicResource Str_Queue_PlayingNext}"
                              IsChecked="{Binding Presentation.IsPlayingNextTab, Mode=TwoWay}" />
                 <RadioButton Grid.Column="1"
                              Style="{StaticResource Style.Toggle.Segmented}"
                              GroupName="MiniQueueTabs"
-                             Content="History"
+                             Content="{DynamicResource Str_Queue_History}"
                              IsChecked="{Binding Presentation.IsHistoryTab, Mode=TwoWay}" />
             </Grid>
         </Border>
@@ -53,7 +51,7 @@
 
             <!-- Summary Subheader -->
             <Grid Grid.Row="0" Margin="2,0,2,8">
-                <TextBlock Text="Up Next"
+                <TextBlock Text="{DynamicResource Str_Queue_UpNext}"
                            Style="{StaticResource Text.Eyebrow}"
                            VerticalAlignment="Center" />
                 <TextBlock Text="{Binding QueueSummaryText}"
@@ -70,14 +68,12 @@
                     Padding="18,16"
                     CornerRadius="{StaticResource Radius.Card}"
                     Background="{StaticResource Brush.Rail}"
-                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                    BorderThickness="1"
                     Visibility="{Binding QueueTracks.Count, Converter={StaticResource NumberToVisibilityConverter}, ConverterParameter=Inverse}">
                 <StackPanel>
-                    <TextBlock Text="Queue is empty"
+                    <TextBlock Text="{DynamicResource Str_Queue_EmptyShortTitle}"
                                Style="{StaticResource Text.Subheadline}"
                                Foreground="{StaticResource Brush.Text.Primary}" />
-                    <TextBlock Text="Play a track, album, or playlist to build Playing Next."
+                    <TextBlock Text="{DynamicResource Str_Queue_EmptyShortDesc}"
                                Style="{StaticResource Text.Callout}"
                                Foreground="{StaticResource Brush.Text.Tertiary}"
                                TextWrapping="Wrap"
@@ -129,16 +125,9 @@
                                         <Border x:Name="RowBd"
                                                 Background="{TemplateBinding Background}"
                                                 CornerRadius="{StaticResource Radius.Card}"
-                                                Padding="6,6,6,0"
+                                                Padding="6"
                                                 SnapsToDevicePixels="True">
-                                            <StackPanel>
-                                                <ContentPresenter />
-                                                <!-- 1px Inset Hairline Separator Under Text -->
-                                                <Border Height="1"
-                                                        Margin="50,6,2,0"
-                                                        Background="{StaticResource Brush.Border.Hairline}"
-                                                        Opacity="0.6" />
-                                            </StackPanel>
+                                            <ContentPresenter />
                                         </Border>
                                     </Grid>
                                     <ControlTemplate.Triggers>
@@ -166,41 +155,41 @@
                               Tag="{Binding DataContext, ElementName=Root}">
                             <Grid.ContextMenu>
                                 <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                                    <MenuItem Header="Play Now"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_PlayNow}"
                                               Command="{Binding PlacementTarget.Tag.PlayQueueItemCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding}" />
                                     <Separator />
-                                    <MenuItem Header="Move Up"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_MoveUp}"
                                               InputGestureText="Alt+Up"
                                               Command="{Binding PlacementTarget.Tag.MoveQueueItemUpCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding}" />
-                                    <MenuItem Header="Move Down"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_MoveDown}"
                                               InputGestureText="Alt+Down"
                                               Command="{Binding PlacementTarget.Tag.MoveQueueItemDownCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding}" />
-                                    <MenuItem Header="Remove from Queue"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_RemoveFromQueue}"
                                               InputGestureText="Del"
                                               Command="{Binding PlacementTarget.Tag.RemoveQueueItemCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding}" />
                                     <Separator />
-                                    <MenuItem Header="Go to Artist"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_GoToArtist}"
                                               Command="{Binding PlacementTarget.Tag.NavigateToArtistLinkCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding Track}" />
-                                    <MenuItem Header="Go to Album"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_GoToAlbum}"
                                               Command="{Binding PlacementTarget.Tag.NavigateToAlbumLinkCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding Track}" />
-                                    <MenuItem Header="Add to Playlist..."
+                                    <MenuItem Header="{DynamicResource Str_Ctx_AddToPlaylist}"
                                               Command="{Binding PlacementTarget.Tag.AddToPlaylistCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding Track}" />
                                     <Separator />
-                                    <MenuItem Header="Get Info"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_GetInfo}"
                                               InputGestureText="Ctrl+I"
                                               Command="{Binding PlacementTarget.Tag.OpenInfoForTrackCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding Track}" />
-                                    <MenuItem Header="Inspect Audio Authenticity"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_InspectAuthenticity}"
                                               Command="{Binding PlacementTarget.Tag.InspectTrackCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding Track}" />
-                                    <MenuItem Header="Show in Explorer"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_ShowInExplorer}"
                                               Command="{Binding PlacementTarget.Tag.OpenFileLocationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding Track}" />
                                 </ContextMenu>
@@ -215,9 +204,7 @@
                             <!-- 40x40 Rounded ImageBrush Artwork + Active BouncyBar / Hover 20x20 Play -->
                             <Grid Grid.Column="0" Width="40" Height="40" VerticalAlignment="Center">
                                 <Border CornerRadius="{StaticResource Radius.Small}"
-                                        Background="{StaticResource Brush.Elevated}"
-                                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                        BorderThickness="1">
+                                        Background="{StaticResource Brush.Elevated}">
                                     <Path Width="14" Height="14" Stretch="Uniform"
                                           HorizontalAlignment="Center" VerticalAlignment="Center"
                                           Stroke="{StaticResource Brush.Icon.Muted}"
@@ -226,9 +213,7 @@
                                 </Border>
 
                                 <Border CornerRadius="{StaticResource Radius.Small}"
-                                        RenderOptions.BitmapScalingMode="Linear"
-                                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                        BorderThickness="1">
+                                        RenderOptions.BitmapScalingMode="Linear">
                                     <Border.Background>
                                         <ImageBrush Stretch="UniformToFill"
                                                     ImageSource="{Binding CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Mini}" />
@@ -252,9 +237,10 @@
                                         Visibility="Collapsed">
                                     <Button Width="22" Height="22"
                                             Style="{StaticResource Style.Button.RoundPlay}"
+                                            AutomationProperties.Name="{DynamicResource Str_Ctx_PlayNow}"
                                             Command="{Binding DataContext.PlayQueueItemCommand, ElementName=Root}"
                                             CommandParameter="{Binding}"
-                                            ToolTip="Play Now">
+                                            ToolTip="{DynamicResource Str_Ctx_PlayNow}">
                                         <Path Width="8" Height="9" Margin="1.5,0,0,0" Stretch="Uniform"
                                               Fill="{StaticResource Brush.Icon.OnWhite}"
                                               Data="M1,0.5 L8,4.5 L1,8.5 Z" />
@@ -274,7 +260,7 @@
                                            Margin="0,1,0,0" />
                             </StackPanel>
 
-                            <!-- Right Hover Swap: Duration <-> More (...) & Quick Remove (x) -->
+                            <!-- Right Hover & Focus Swap: Duration <-> More (...) & Quick Remove (x) -->
                             <Grid Grid.Column="2" VerticalAlignment="Center">
                                 <TextBlock x:Name="DurationText"
                                            Text="{Binding Duration, Converter={StaticResource TimeSpanToStringConverter}}"
@@ -288,8 +274,10 @@
                                             Visibility="Collapsed">
                                     <Button Width="26" Height="26"
                                             Style="{StaticResource Style.Button.Icon}"
+                                            Tag="{Binding DataContext, ElementName=Root}"
+                                            AutomationProperties.Name="{DynamicResource Str_Ctx_MoreOptions}"
                                             Click="QueueMoreButton_Click"
-                                            ToolTip="More Options">
+                                            ToolTip="{DynamicResource Str_Ctx_MoreOptions}">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <Ellipse Width="2.5" Height="2.5" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="1,0" />
                                             <Ellipse Width="2.5" Height="2.5" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="1,0" />
@@ -298,9 +286,10 @@
                                     </Button>
                                     <Button Width="26" Height="26"
                                             Style="{StaticResource Style.Button.Icon}"
+                                            AutomationProperties.Name="{DynamicResource Str_Ctx_RemoveFromQueue}"
                                             Command="{Binding DataContext.RemoveQueueItemCommand, ElementName=Root}"
                                             CommandParameter="{Binding}"
-                                            ToolTip="Remove from Queue (Del)">
+                                            ToolTip="{DynamicResource Str_Ctx_RemoveFromQueueTip}">
                                         <Path Width="8" Height="8" Stretch="Uniform"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                               StrokeThickness="1.5"
@@ -320,6 +309,12 @@
                                 <Setter TargetName="HoverPlayOverlay" Property="Visibility" Value="Visible" />
                                 <Setter TargetName="ActiveArtOverlay" Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                <Setter TargetName="DurationText" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="HoverActions" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="HoverPlayOverlay" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="ActiveArtOverlay" Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
                         </DataTemplate.Triggers>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
@@ -328,14 +323,12 @@
             <!-- Footer Actions: Save as Playlist + Clear -->
             <Border Grid.Row="2"
                     Margin="0,8,0,0"
-                    Padding="0,10,0,0"
-                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                    BorderThickness="0,1,0,0">
+                    Padding="0,12,0,0">
                 <Grid>
                     <Button Height="30"
                             Padding="10,0"
                             HorizontalAlignment="Left"
-                            Content="Save as Playlist"
+                            Content="{DynamicResource Str_Queue_SavePlaylist}"
                             Command="{Binding SaveQueueAsPlaylistCommand}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource Style.Button.Ghost}">
@@ -352,7 +345,7 @@
                             Padding="14,0"
                             HorizontalAlignment="Right"
                             AutomationProperties.AutomationId="{Binding ClearButtonAutomationId, ElementName=Root}"
-                            Content="Clear"
+                            Content="{DynamicResource Str_Queue_Clear}"
                             Command="{Binding ClearQueueCommand}" />
                 </Grid>
             </Border>
@@ -370,10 +363,10 @@
 
             <Grid Grid.Row="0" Margin="2,0,2,8">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Recently Played"
+                    <TextBlock Text="{DynamicResource Str_Queue_RecentlyPlayed}"
                                Style="{StaticResource Text.Eyebrow}"
                                VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding PlayHistoryTracks.Count, StringFormat=' · {0} tracks'}"
+                    <TextBlock Text="{Binding PlayHistoryTracks.Count, StringFormat=' ({0})'}"
                                Style="{StaticResource Text.Callout}"
                                FontSize="11"
                                Foreground="{StaticResource Brush.Text.Tertiary}"
@@ -385,9 +378,9 @@
                         HorizontalAlignment="Right"
                         VerticalAlignment="Center"
                         AutomationProperties.AutomationId="Aura.Queue.ClearHistory"
-                        Content="Reset"
+                        Content="{DynamicResource Str_Queue_Reset}"
                         Command="{Binding ClearPlayHistoryCommand}"
-                        ToolTip="Clear listening history">
+                        ToolTip="{DynamicResource Str_Queue_ResetTip}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource Style.Button.Ghost}">
                             <Style.Triggers>
@@ -406,14 +399,12 @@
                     Padding="18,16"
                     CornerRadius="{StaticResource Radius.Card}"
                     Background="{StaticResource Brush.Rail}"
-                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                    BorderThickness="1"
                     Visibility="{Binding PlayHistoryTracks.Count, Converter={StaticResource NumberToVisibilityConverter}, ConverterParameter=Inverse}">
                 <StackPanel>
-                    <TextBlock Text="No listening history yet"
+                    <TextBlock Text="{DynamicResource Str_History_EmptyTitle}"
                                Style="{StaticResource Text.Subheadline}"
                                Foreground="{StaticResource Brush.Text.Primary}" />
-                    <TextBlock Text="Tracks you play are recorded here for one-click replay."
+                    <TextBlock Text="{DynamicResource Str_History_EmptyDesc}"
                                Style="{StaticResource Text.Callout}"
                                Foreground="{StaticResource Brush.Text.Tertiary}"
                                TextWrapping="Wrap"
@@ -421,7 +412,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- Virtualized History List (Single-Click Replays Track Immediately) -->
+            <!-- Virtualized History List (Single-Click / Enter Replays Track Immediately) -->
             <ListBox x:Name="HistoryListBox"
                      Grid.Row="1"
                      Background="Transparent"
@@ -432,6 +423,7 @@
                      ScrollViewer.CanContentScroll="True"
                      VirtualizingPanel.IsVirtualizing="True"
                      VirtualizingPanel.VirtualizationMode="Recycling"
+                     PreviewKeyDown="HistoryListBox_PreviewKeyDown"
                      Visibility="{Binding PlayHistoryTracks.Count, Converter={StaticResource NumberToVisibilityConverter}}">
                 <ListBox.ItemContainerStyle>
                     <Style TargetType="ListBoxItem">
@@ -448,15 +440,9 @@
                                     <Border x:Name="RowBd"
                                             Background="{TemplateBinding Background}"
                                             CornerRadius="{StaticResource Radius.Card}"
-                                            Padding="6,6,6,0"
+                                            Padding="6"
                                             SnapsToDevicePixels="True">
-                                        <StackPanel>
-                                            <ContentPresenter />
-                                            <Border Height="1"
-                                                    Margin="50,6,2,0"
-                                                    Background="{StaticResource Brush.Border.Hairline}"
-                                                    Opacity="0.6" />
-                                        </StackPanel>
+                                        <ContentPresenter />
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
@@ -479,34 +465,34 @@
                               Tag="{Binding DataContext, ElementName=Root}">
                             <Grid.ContextMenu>
                                 <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                                    <MenuItem Header="Play"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_Play}"
                                               Command="{Binding PlacementTarget.Tag.PlaySelectedTrackCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding}" />
-                                    <MenuItem Header="Play Next"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_PlayNext}"
                                               Command="{Binding PlacementTarget.Tag.PlayNextCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding}" />
-                                    <MenuItem Header="Add to Queue"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_AddToQueue}"
                                               Command="{Binding PlacementTarget.Tag.AddToQueueCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding}" />
-                                    <MenuItem Header="Add to Playlist..."
+                                    <MenuItem Header="{DynamicResource Str_Ctx_AddToPlaylist}"
                                               Command="{Binding PlacementTarget.Tag.AddToPlaylistCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding}" />
                                     <Separator />
-                                    <MenuItem Header="Go to Artist"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_GoToArtist}"
                                               Command="{Binding PlacementTarget.Tag.NavigateToArtistLinkCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding}" />
-                                    <MenuItem Header="Go to Album"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_GoToAlbum}"
                                               Command="{Binding PlacementTarget.Tag.NavigateToAlbumLinkCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding}" />
                                     <Separator />
-                                    <MenuItem Header="Get Info"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_GetInfo}"
                                               InputGestureText="Ctrl+I"
                                               Command="{Binding PlacementTarget.Tag.OpenInfoForTrackCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding}" />
-                                    <MenuItem Header="Inspect Audio Authenticity"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_InspectAuthenticity}"
                                               Command="{Binding PlacementTarget.Tag.InspectTrackCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding}" />
-                                    <MenuItem Header="Show in Explorer"
+                                    <MenuItem Header="{DynamicResource Str_Ctx_ShowInExplorer}"
                                               Command="{Binding PlacementTarget.Tag.OpenFileLocationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                               CommandParameter="{Binding}" />
                                 </ContextMenu>
@@ -521,9 +507,7 @@
                             <!-- 40x40 Rounded ImageBrush Artwork + Hover Replay Glyph -->
                             <Grid Grid.Column="0" Width="40" Height="40" VerticalAlignment="Center">
                                 <Border CornerRadius="{StaticResource Radius.Small}"
-                                        Background="{StaticResource Brush.Elevated}"
-                                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                        BorderThickness="1">
+                                        Background="{StaticResource Brush.Elevated}">
                                     <Path Width="14" Height="14" Stretch="Uniform"
                                           HorizontalAlignment="Center" VerticalAlignment="Center"
                                           Stroke="{StaticResource Brush.Icon.Muted}"
@@ -532,9 +516,7 @@
                                 </Border>
 
                                 <Border CornerRadius="{StaticResource Radius.Small}"
-                                        RenderOptions.BitmapScalingMode="Linear"
-                                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                        BorderThickness="1">
+                                        RenderOptions.BitmapScalingMode="Linear">
                                     <Border.Background>
                                         <ImageBrush Stretch="UniformToFill"
                                                     ImageSource="{Binding CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Mini}" />
@@ -578,8 +560,10 @@
                                         Width="26" Height="26"
                                         Style="{StaticResource Style.Button.Icon}"
                                         Visibility="Collapsed"
+                                        Tag="{Binding DataContext, ElementName=Root}"
+                                        AutomationProperties.Name="{DynamicResource Str_Ctx_MoreOptions}"
                                         Click="QueueMoreButton_Click"
-                                        ToolTip="More Options">
+                                        ToolTip="{DynamicResource Str_Ctx_MoreOptions}">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                         <Ellipse Width="2.5" Height="2.5" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="1,0" />
                                         <Ellipse Width="2.5" Height="2.5" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="1,0" />
@@ -590,6 +574,11 @@
                         </Grid>
                         <DataTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                <Setter TargetName="HistoryDuration" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="HistoryMoreBtn" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="HistoryHoverPlay" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
                                 <Setter TargetName="HistoryDuration" Property="Visibility" Value="Collapsed" />
                                 <Setter TargetName="HistoryMoreBtn" Property="Visibility" Value="Visible" />
                                 <Setter TargetName="HistoryHoverPlay" Property="Visibility" Value="Visible" />

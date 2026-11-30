@@ -34,9 +34,7 @@
                                 <!-- 36x36 Circular Artist Avatar -->
                                 <Grid Grid.Column="0" Width="36" Height="36">
                                     <Border CornerRadius="18"
-                                            Background="{StaticResource Brush.Surface}"
-                                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                            BorderThickness="1">
+                                            Background="{StaticResource Brush.Elevated}">
                                         <Path Width="14" Height="14" Stretch="Uniform"
                                               HorizontalAlignment="Center" VerticalAlignment="Center"
                                               Stroke="{StaticResource Brush.Icon.Muted}"
@@ -44,9 +42,7 @@
                                               Data="M8,2 A3,3 0 1 1 8,8 A3,3 0 1 1 8,2 M2.5,14.5 C2.5,11.2 5,9.5 8,9.5 C11,9.5 13.5,11.2 13.5,14.5" />
                                     </Border>
                                     <Border CornerRadius="18"
-                                            RenderOptions.BitmapScalingMode="HighQuality"
-                                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                            BorderThickness="1">
+                                            RenderOptions.BitmapScalingMode="HighQuality">
                                         <Border.Background>
                                             <ImageBrush Stretch="UniformToFill"
                                                         ImageSource="{Binding SampleCoverKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Mini}" />
@@ -100,9 +96,7 @@
              LEFT PANE: 280px MASTER ARTIST INDEX (Spec B.4)
              =============================================================== -->
         <Border Grid.Column="0"
-                Background="{StaticResource Brush.Canvas}"
-                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                BorderThickness="0,0,1,0">
+                Background="{StaticResource Brush.Surface}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -121,9 +115,21 @@
 
                     <Border Height="32"
                             CornerRadius="{StaticResource Radius.SearchPill}"
-                            Background="{StaticResource Brush.Elevated}"
-                            BorderBrush="{StaticResource Brush.Border.Control}"
-                            BorderThickness="1">
+                            BorderThickness="1.5">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{StaticResource Brush.Elevated}" />
+                                <Setter Property="BorderBrush" Value="Transparent" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource Brush.Hover.Elevated}" />
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                        <Setter Property="BorderBrush" Value="{StaticResource Brush.Focus.Outer}" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
                         <Grid Margin="10,0,6,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -138,10 +144,13 @@
                                        Visibility="{Binding ArtistFilterQuery, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Inverse}" />
                             <TextBox Grid.Column="0"
                                      Style="{StaticResource Style.TextBox.SearchPill}"
+                                     AutomationProperties.Name="{DynamicResource Str_A11y_FilterArtists}"
                                      Text="{Binding ArtistFilterQuery, UpdateSourceTrigger=PropertyChanged}" />
                             <Button Grid.Column="1"
                                     Style="{StaticResource Style.Button.Icon}"
                                     Width="20" Height="20"
+                                    AutomationProperties.Name="{DynamicResource Str_A11y_ClearFilter}"
+                                    ToolTip="{DynamicResource Str_A11y_ClearFilter}"
                                     Click="ClearArtistFilter_Click"
                                     Visibility="{Binding ArtistFilterQuery, Converter={StaticResource NullToVisibilityConverter}}">
                                 <Path Width="7" Height="7" Stretch="Uniform"
@@ -184,8 +193,6 @@
                         VerticalAlignment="Top"
                         CornerRadius="{StaticResource Radius.Sheet}"
                         Background="{StaticResource Brush.Surface}"
-                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                        BorderThickness="1"
                         Visibility="{Binding SelectedArtist, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Inverse}">
                     <TextBlock Text="Select an artist from the left index to browse their albums and tracks."
                                Style="{StaticResource Text.Body}"
@@ -203,13 +210,9 @@
 
                         <Grid Grid.Column="0" Width="80" Height="80" VerticalAlignment="Center">
                             <Border CornerRadius="40"
-                                    Background="{StaticResource Brush.Surface}"
-                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                    BorderThickness="1" />
+                                    Background="{StaticResource Brush.Surface}" />
                             <Border CornerRadius="40"
-                                    RenderOptions.BitmapScalingMode="HighQuality"
-                                    BorderBrush="{StaticResource Brush.Border.Control}"
-                                    BorderThickness="1">
+                                    RenderOptions.BitmapScalingMode="HighQuality">
                                 <Border.Background>
                                     <ImageBrush Stretch="UniformToFill"
                                                 ImageSource="{Binding SelectedArtist.SampleCoverKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
@@ -253,22 +256,22 @@
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
 
-                                        <!-- 120x120 Rounded Album Cover (Click -> AlbumDetail, Drag -> Playlist) -->
+                                        <!-- 120x120 Rounded Album Cover (Click/Enter -> AlbumDetail, Drag -> Playlist) -->
                                         <Grid Grid.Column="0"
                                               Width="120" Height="120"
                                               Cursor="Hand"
+                                              Focusable="True"
+                                              FocusVisualStyle="{StaticResource Style.FocusVisual.Monochrome}"
+                                              AutomationProperties.Name="{Binding Album.Title}"
                                               helpers:FluidBehaviors.EnablePressScale="True"
+                                              KeyDown="AlbumGroupArt_KeyDown"
                                               PreviewMouseLeftButtonDown="Draggable_PreviewMouseLeftButtonDown"
                                               MouseMove="AlbumGroupArt_MouseMove"
                                               MouseLeftButtonUp="AlbumGroupArt_MouseLeftButtonUp">
                                             <Border CornerRadius="{StaticResource Radius.Card}"
-                                                    Background="{StaticResource Brush.Surface}"
-                                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                    BorderThickness="1" />
+                                                    Background="{StaticResource Brush.Surface}" />
                                             <Border CornerRadius="{StaticResource Radius.Card}"
-                                                    RenderOptions.BitmapScalingMode="HighQuality"
-                                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                    BorderThickness="1">
+                                                    RenderOptions.BitmapScalingMode="HighQuality">
                                                 <Border.Background>
                                                     <ImageBrush Stretch="UniformToFill"
                                                                 ImageSource="{Binding Album.CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
@@ -312,9 +315,8 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <!-- Hairline Tracklist (40px rows) -->
-                                    <Border BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                            BorderThickness="0,1,0,0">
+                                    <!-- Borderless Tonal Tracklist (40px rows) -->
+                                    <Border Padding="0,4,0,0">
                                         <ItemsControl ItemsSource="{Binding Tracks}" AlternationCount="2">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -322,37 +324,39 @@
                                                             Height="{StaticResource Height.Row}"
                                                             Padding="8,0"
                                                             Background="Transparent"
-                                                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                            BorderThickness="0,0,0,0.5"
                                                             CornerRadius="{StaticResource Radius.Small}"
                                                             Cursor="Hand"
+                                                            Focusable="True"
+                                                            FocusVisualStyle="{StaticResource Style.FocusVisual.Monochrome}"
+                                                            AutomationProperties.Name="{Binding Title}"
                                                             Tag="{Binding DataContext, ElementName=Root}"
+                                                            KeyDown="TrackRow_KeyDown"
                                                             PreviewMouseLeftButtonDown="Draggable_PreviewMouseLeftButtonDown"
                                                             MouseMove="TrackRow_MouseMove"
                                                             MouseLeftButtonDown="TrackRow_MouseLeftButtonDown">
                                                         <Border.ContextMenu>
                                                             <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                                                                <MenuItem Header="Play"
+                                                                <MenuItem Header="{DynamicResource Str_Ctx_Play}"
                                                                           Command="{Binding PlacementTarget.Tag.PlayTrackInArtistContextCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                                           CommandParameter="{Binding}" />
-                                                                <MenuItem Header="Play Next"
+                                                                <MenuItem Header="{DynamicResource Str_Ctx_PlayNext}"
                                                                           Command="{Binding PlacementTarget.Tag.PlayNextCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                                           CommandParameter="{Binding}" />
-                                                                <MenuItem Header="Add to Queue"
+                                                                <MenuItem Header="{DynamicResource Str_Ctx_AddToQueue}"
                                                                           Command="{Binding PlacementTarget.Tag.AddToQueueCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                                           CommandParameter="{Binding}" />
-                                                                <MenuItem Header="Add to Playlist..."
+                                                                <MenuItem Header="{DynamicResource Str_Ctx_AddToPlaylist}"
                                                                           Command="{Binding PlacementTarget.Tag.AddToPlaylistCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                                           CommandParameter="{Binding}" />
                                                                 <Separator />
-                                                                <MenuItem Header="Get Info"
+                                                                <MenuItem Header="{DynamicResource Str_Ctx_GetInfo}"
                                                                           InputGestureText="Ctrl+I"
                                                                           Command="{Binding PlacementTarget.Tag.OpenInfoForTrackCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                                           CommandParameter="{Binding}" />
-                                                                <MenuItem Header="Inspect Audio Authenticity"
+                                                                <MenuItem Header="{DynamicResource Str_Ctx_InspectAuthenticity}"
                                                                           Command="{Binding PlacementTarget.Tag.InspectTrackCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                                           CommandParameter="{Binding}" />
-                                                                <MenuItem Header="Show in Explorer"
+                                                                <MenuItem Header="{DynamicResource Str_Ctx_ShowInExplorer}"
                                                                           Command="{Binding PlacementTarget.Tag.OpenFileLocationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                                           CommandParameter="{Binding}" />
                                                             </ContextMenu>
@@ -366,7 +370,7 @@
                                                                 <ColumnDefinition Width="60" />
                                                             </Grid.ColumnDefinitions>
 
-                                                            <!-- Track # / BouncyBar / Hover Play -->
+                                                            <!-- Track # / BouncyBar / Hover & Focus Play -->
                                                             <Grid Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                                 <controls:BouncyBarControl>
                                                                     <controls:BouncyBarControl.IsActive>
@@ -402,6 +406,8 @@
                                                                         Style="{StaticResource Style.Button.Icon}"
                                                                         Width="26" Height="26"
                                                                         Visibility="Collapsed"
+                                                                        AutomationProperties.Name="{DynamicResource Str_Hover_PlayTrack}"
+                                                                        ToolTip="{DynamicResource Str_Hover_PlayTrack}"
                                                                         Command="{Binding DataContext.PlayTrackInArtistContextCommand, ElementName=Root}"
                                                                         CommandParameter="{Binding}">
                                                                     <Path Width="10" Height="11" Margin="2,0,0,0" Stretch="Uniform"
@@ -421,30 +427,53 @@
                                                             <!-- Compact Monochrome Spec Badge -->
                                                             <Border Grid.Column="2"
                                                                     Margin="8,0"
-                                                                    Padding="5,2"
+                                                                    Padding="6,2"
                                                                     VerticalAlignment="Center"
                                                                     CornerRadius="{StaticResource Radius.Badge}"
-                                                                    Background="{StaticResource Brush.Surface}"
-                                                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                                    BorderThickness="1">
+                                                                    Background="{StaticResource Brush.Surface}">
                                                                 <TextBlock Text="{Binding StreamSpec.FormattedBadge}"
                                                                            Style="{StaticResource Text.TabularMono}"
                                                                            FontSize="10" />
                                                             </Border>
 
-                                                            <!-- Duration -->
-                                                            <TextBlock Grid.Column="3"
-                                                                       Text="{Binding FormattedDuration}"
-                                                                       Style="{StaticResource Text.TabularMono}"
-                                                                       HorizontalAlignment="Right"
-                                                                       VerticalAlignment="Center" />
+                                                            <!-- Duration / Row More Action (Hover & Keyboard Focus) -->
+                                                            <Grid Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                                                <TextBlock x:Name="DurationTxt"
+                                                                           Text="{Binding FormattedDuration}"
+                                                                           Style="{StaticResource Text.TabularMono}"
+                                                                           HorizontalAlignment="Right"
+                                                                           VerticalAlignment="Center" />
+                                                                <Button x:Name="RowMoreBtn"
+                                                                        Style="{StaticResource Style.Button.Icon}"
+                                                                        Width="26" Height="26"
+                                                                        Visibility="Collapsed"
+                                                                        Tag="{Binding DataContext, ElementName=Root}"
+                                                                        AutomationProperties.Name="{DynamicResource Str_Ctx_MoreOptions}"
+                                                                        ToolTip="{DynamicResource Str_Ctx_MoreOptions}"
+                                                                        Click="TrackRowMore_Click">
+                                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                                        <Ellipse Width="2.5" Height="2.5" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="1,0" />
+                                                                        <Ellipse Width="2.5" Height="2.5" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="1,0" />
+                                                                        <Ellipse Width="2.5" Height="2.5" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="1,0" />
+                                                                    </StackPanel>
+                                                                </Button>
+                                                            </Grid>
                                                         </Grid>
                                                     </Border>
                                                     <DataTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                        <Trigger SourceName="TrackRowBd" Property="IsMouseOver" Value="True">
                                                             <Setter TargetName="TrackRowBd" Property="Background" Value="{StaticResource Brush.Hover.Dark}" />
                                                             <Setter TargetName="NumTxt" Property="Visibility" Value="Collapsed" />
                                                             <Setter TargetName="HoverPlayBtn" Property="Visibility" Value="Visible" />
+                                                            <Setter TargetName="DurationTxt" Property="Visibility" Value="Collapsed" />
+                                                            <Setter TargetName="RowMoreBtn" Property="Visibility" Value="Visible" />
+                                                        </Trigger>
+                                                        <Trigger SourceName="TrackRowBd" Property="IsKeyboardFocusWithin" Value="True">
+                                                            <Setter TargetName="TrackRowBd" Property="Background" Value="{StaticResource Brush.Hover.Dark}" />
+                                                            <Setter TargetName="NumTxt" Property="Visibility" Value="Collapsed" />
+                                                            <Setter TargetName="HoverPlayBtn" Property="Visibility" Value="Visible" />
+                                                            <Setter TargetName="DurationTxt" Property="Visibility" Value="Collapsed" />
+                                                            <Setter TargetName="RowMoreBtn" Property="Visibility" Value="Visible" />
                                                         </Trigger>
                                                         <DataTrigger Value="True">
                                                             <DataTrigger.Binding>

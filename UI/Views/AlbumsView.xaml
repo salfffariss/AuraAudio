@@ -43,9 +43,21 @@
                                 Height="34"
                                 Margin="0,0,10,0"
                                 CornerRadius="{StaticResource Radius.SearchPill}"
-                                Background="{StaticResource Brush.Elevated}"
-                                BorderBrush="{StaticResource Brush.Border.Control}"
-                                BorderThickness="1">
+                                BorderThickness="1.5">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{StaticResource Brush.Elevated}" />
+                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource Brush.Hover.Elevated}" />
+                                        </Trigger>
+                                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                            <Setter Property="BorderBrush" Value="{StaticResource Brush.Focus.Outer}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                             <Grid Margin="10,0,6,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -102,8 +114,6 @@
                 Padding="28,24"
                 CornerRadius="{StaticResource Radius.Sheet}"
                 Background="{StaticResource Brush.Surface}"
-                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                BorderThickness="1"
                 Visibility="{Binding DisplayedAlbums.Count, Converter={StaticResource NumberToVisibilityConverter}, ConverterParameter=Inverse}">
             <TextBlock Text="No albums match your current filter."
                        Style="{StaticResource Text.Body}"
@@ -192,9 +202,7 @@
                               Height="210"
                               helpers:FluidBehaviors.EnablePressScale="True">
                             <Border CornerRadius="{StaticResource Radius.Card}"
-                                    Background="{StaticResource Brush.Surface}"
-                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                    BorderThickness="1">
+                                    Background="{StaticResource Brush.Surface}">
                                 <Path Width="36" Height="36" Stretch="Uniform"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"
                                       Stroke="{StaticResource Brush.Icon.Muted}"
@@ -204,9 +212,7 @@
 
                             <Border x:Name="ArtBorder"
                                     CornerRadius="{StaticResource Radius.Card}"
-                                    RenderOptions.BitmapScalingMode="Linear"
-                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                    BorderThickness="1">
+                                    RenderOptions.BitmapScalingMode="Linear">
                                 <Border.Background>
                                     <ImageBrush Stretch="UniformToFill"
                                                 ImageSource="{Binding CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
@@ -242,9 +248,7 @@
                                             <ControlTemplate TargetType="Button">
                                                 <Border x:Name="MoreBd"
                                                         CornerRadius="16"
-                                                        Background="{StaticResource Brush.Surface}"
-                                                        BorderBrush="{StaticResource Brush.Border.Control}"
-                                                        BorderThickness="1">
+                                                        Background="{StaticResource Brush.Surface}">
                                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                         <Ellipse Width="3" Height="3" Fill="{StaticResource Brush.Icon.Active}" Margin="1,0" />
                                                         <Ellipse Width="3" Height="3" Fill="{StaticResource Brush.Icon.Active}" Margin="1,0" />
@@ -254,7 +258,6 @@
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
                                                         <Setter TargetName="MoreBd" Property="Background" Value="{StaticResource Brush.Elevated}" />
-                                                        <Setter TargetName="MoreBd" Property="BorderBrush" Value="{StaticResource Brush.Border.Strong}" />
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -294,10 +297,9 @@
                                            Style="{StaticResource Text.Footnote}"
                                            VerticalAlignment="Center" />
                                 <Border Margin="6,0,0,0"
-                                        Padding="4,1"
+                                        Padding="5,2"
                                         CornerRadius="{StaticResource Radius.Badge}"
-                                        BorderBrush="{StaticResource Brush.Border.Control}"
-                                        BorderThickness="1"
+                                        Background="{StaticResource Brush.Elevated}"
                                         VerticalAlignment="Center"
                                         SnapsToDevicePixels="True"
                                         Visibility="{Binding IsHiRes, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -313,7 +315,6 @@
                     <DataTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="HoverOverlay" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="ArtBorder" Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
                         </Trigger>
                     </DataTemplate.Triggers>
                 </DataTemplate>

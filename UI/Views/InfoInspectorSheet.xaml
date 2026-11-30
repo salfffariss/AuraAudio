@@ -21,8 +21,6 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
                             <Border Grid.Row="0"
-                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                    BorderThickness="0,0,0,1"
                                     Padding="14,0">
                                 <TabPanel x:Name="HeaderPanel"
                                           IsItemsHost="True"
@@ -40,25 +38,17 @@
 
         <!-- Key/Value InfoRow Border -->
         <Style x:Key="Style.InfoRowBorder" TargetType="Border">
-            <Setter Property="BorderBrush" Value="{StaticResource Brush.Border.Hairline}" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
-            <Setter Property="Padding" Value="0,9" />
+            <Setter Property="Padding" Value="0,8" />
         </Style>
 
         <!-- Verdict Pill inside Authenticity Tab -->
         <Style x:Key="Style.SheetVerdictPill" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource Brush.Elevated}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
-            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="{StaticResource Radius.Control}" />
             <Setter Property="Padding" Value="9,3" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding CurrentIntegrityReport.VerdictCategory}" Value="Genuine">
                     <Setter Property="Background" Value="{StaticResource Brush.Selected.PillFill}" />
-                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Selected.PillFill}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding CurrentIntegrityReport.VerdictCategory}" Value="Caution">
-                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Border.Warning}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding CurrentIntegrityReport.VerdictCategory}" Value="Fake">
                     <Setter Property="Background" Value="{StaticResource Brush.Canvas}" />
@@ -93,8 +83,6 @@
                 VerticalAlignment="Center"
                 CornerRadius="{StaticResource Radius.Sheet}"
                 Background="{StaticResource Brush.Surface}"
-                BorderBrush="{StaticResource Brush.Border.Control}"
-                BorderThickness="1"
                 MouseLeftButtonDown="SheetCard_MouseLeftButtonDown">
             <Grid>
                 <Grid.RowDefinitions>
@@ -115,9 +103,7 @@
                     <!-- 64x64 Rounded Album Cover -->
                     <Grid Grid.Column="0" Width="64" Height="64">
                         <Border CornerRadius="{StaticResource Radius.Card}"
-                                Background="{StaticResource Brush.Elevated}"
-                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                BorderThickness="1">
+                                Background="{StaticResource Brush.Elevated}">
                             <Path Width="22" Height="22" Stretch="Uniform"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                   Stroke="{StaticResource Brush.Icon.Muted}"
@@ -125,9 +111,7 @@
                                   Data="M6,14 A2,2 0 1 1 2,14 A2,2 0 1 1 6,14 M6,14 L6,3 L15,1.5 L15,12 M15,12 A2,2 0 1 1 11,12 A2,2 0 1 1 15,12" />
                         </Border>
                         <Border CornerRadius="{StaticResource Radius.Card}"
-                                RenderOptions.BitmapScalingMode="HighQuality"
-                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                BorderThickness="1">
+                                RenderOptions.BitmapScalingMode="HighQuality">
                             <Border.Background>
                                 <ImageBrush Stretch="UniformToFill"
                                             ImageSource="{Binding InfoTargetTrack.CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Mini}" />
@@ -155,8 +139,9 @@
                             Style="{StaticResource Style.Button.Icon}"
                             VerticalAlignment="Top"
                             AutomationProperties.AutomationId="Aura.Info.Close"
+                            AutomationProperties.Name="{DynamicResource Str_A11y_Close}"
                             Command="{Binding Presentation.CloseInfoSheetCommand}"
-                            ToolTip="Close (Esc)">
+                            ToolTip="{DynamicResource Str_A11y_CloseSheetTip}">
                         <Path Width="10" Height="10" Stretch="Uniform"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                               StrokeThickness="1.5"
@@ -225,14 +210,14 @@
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="Year" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.YearText}" Style="{StaticResource Text.TabularMono}" FontSize="13" Foreground="{StaticResource Brush.Text.Primary}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.YearText}" Style="{StaticResource Text.TabularMonoValue}" />
                                     </Grid>
                                 </Border>
                                 <Border Style="{StaticResource Style.InfoRowBorder}">
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="Track / Disc" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.TrackDiscText}" Style="{StaticResource Text.TabularMono}" FontSize="13" Foreground="{StaticResource Brush.Text.Primary}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.TrackDiscText}" Style="{StaticResource Text.TabularMonoValue}" />
                                     </Grid>
                                 </Border>
                                 <Border Style="{StaticResource Style.InfoRowBorder}">
@@ -276,7 +261,7 @@
                                       HorizontalScrollBarVisibility="Disabled"
                                       Padding="22,12,22,20">
                             <StackPanel>
-                                <TextBlock Text="FILE FORMAT SPECIFICATIONS"
+                                <TextBlock Text="{DynamicResource Str_Info_FileSpecsHeading}"
                                            Style="{StaticResource Text.Eyebrow}"
                                            Margin="0,4,0,8" />
 
@@ -291,27 +276,27 @@
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="136" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="Resolution" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.SampleRateAndBitDepth}" Style="{StaticResource Text.TabularMono}" FontSize="13" Foreground="{StaticResource Brush.Text.Primary}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.SampleRateAndBitDepth}" Style="{StaticResource Text.TabularMonoValue}" />
                                     </Grid>
                                 </Border>
                                 <Border Style="{StaticResource Style.InfoRowBorder}">
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="136" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="Bitrate" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.BitrateText}" Style="{StaticResource Text.TabularMono}" FontSize="13" Foreground="{StaticResource Brush.Text.Primary}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.BitrateText}" Style="{StaticResource Text.TabularMonoValue}" />
                                     </Grid>
                                 </Border>
                                 <Border Style="{StaticResource Style.InfoRowBorder}" Margin="0,0,0,18">
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="136" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="File Size" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.FileSizeText}" Style="{StaticResource Text.TabularMono}" FontSize="13" Foreground="{StaticResource Brush.Text.Primary}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.FileSizeText}" Style="{StaticResource Text.TabularMonoValue}" />
                                     </Grid>
                                 </Border>
 
                                 <!-- 4-Node Monochrome Signal Chain -->
                                 <Grid Margin="0,0,0,6">
-                                    <TextBlock Text="ACTIVE BIT-PERFECT SIGNAL CHAIN"
+                                    <TextBlock Text="{DynamicResource Str_Info_SignalChainHeading}"
                                                Style="{StaticResource Text.Eyebrow}"
                                                VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding SignalPathBadge}"
@@ -330,9 +315,7 @@
 
                                 <Border Padding="14,12"
                                         CornerRadius="{StaticResource Radius.Card}"
-                                        Background="{StaticResource Brush.Elevated}"
-                                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                        BorderThickness="1">
+                                        Background="{StaticResource Brush.Elevated}">
                                     <Grid>
                                         <ItemsControl ItemsSource="{Binding CurrentSignalPath.Steps}"
                                                       Visibility="{Binding CurrentSignalPath, Converter={StaticResource NullToVisibilityConverter}}">
@@ -457,9 +440,7 @@
                                             VerticalAlignment="Center"
                                             Padding="8,3"
                                             CornerRadius="{StaticResource Radius.Badge}"
-                                            Background="{StaticResource Brush.Elevated}"
-                                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                            BorderThickness="1">
+                                            Background="{StaticResource Brush.Elevated}">
                                         <TextBlock Text="{Binding InfoTargetLyricsSource}"
                                                    Style="{StaticResource Text.Footnote}"
                                                    Foreground="{StaticResource Brush.Text.Secondary}" />

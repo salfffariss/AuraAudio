@@ -47,14 +47,10 @@
 
                 <Grid Grid.Row="0" Width="164" Height="164" helpers:FluidBehaviors.EnablePressScale="True">
                     <Border CornerRadius="{StaticResource Radius.Card}"
-                            Background="{StaticResource Brush.Surface}"
-                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                            BorderThickness="1" />
+                            Background="{StaticResource Brush.Surface}" />
                     <Border x:Name="ArtFrame"
                             CornerRadius="{StaticResource Radius.Card}"
-                            RenderOptions.BitmapScalingMode="HighQuality"
-                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                            BorderThickness="1">
+                            RenderOptions.BitmapScalingMode="HighQuality">
                         <Border.Background>
                             <ImageBrush Stretch="UniformToFill"
                                         ImageSource="{Binding CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
@@ -86,9 +82,7 @@
                                     <ControlTemplate TargetType="Button">
                                         <Border x:Name="MoreBd"
                                                 CornerRadius="16"
-                                                Background="{StaticResource Brush.Surface}"
-                                                BorderBrush="{StaticResource Brush.Border.Control}"
-                                                BorderThickness="1">
+                                                Background="{StaticResource Brush.Surface}">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <Ellipse Width="3" Height="3" Fill="{StaticResource Brush.Icon.Active}" Margin="1,0" />
                                                 <Ellipse Width="3" Height="3" Fill="{StaticResource Brush.Icon.Active}" Margin="1,0" />
@@ -97,8 +91,7 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="MoreBd" Property="Background" Value="{StaticResource Brush.Elevated}" />
-                                                <Setter TargetName="MoreBd" Property="BorderBrush" Value="{StaticResource Brush.Border.Strong}" />
+                                                <Setter TargetName="MoreBd" Property="Background" Value="{StaticResource Brush.Hover.Elevated}" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -120,7 +113,6 @@
             <DataTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter TargetName="HoverOverlay" Property="Opacity" Value="1" />
-                    <Setter TargetName="ArtFrame" Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
                 </Trigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -154,11 +146,6 @@
 
                     <!-- Pure-Black Legibility Gradient Scrim (>= 12:1 text contrast over bright art) -->
                     <Border Background="{StaticResource Brush.Overlay.ArtworkScrim}" />
-
-                    <!-- Bottom Hairline -->
-                    <Border VerticalAlignment="Bottom"
-                            Height="1"
-                            Background="{StaticResource Brush.Border.Hairline}" />
 
                     <!-- Hero Foreground Content (40px Play Disc + 42px Bold Name + Stats + Shuffle) -->
                     <Grid MaxWidth="{StaticResource Width.MaxContent}"
@@ -245,8 +232,6 @@
                                     Padding="14"
                                     CornerRadius="{StaticResource Radius.Card}"
                                     Background="{StaticResource Brush.Surface}"
-                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                    BorderThickness="1"
                                     Cursor="Hand"
                                     AutomationProperties.AutomationId="Aura.ArtistDetail.LatestRelease"
                                     Visibility="{Binding ArtistLatestRelease, Converter={StaticResource NullToVisibilityConverter}}"
@@ -262,13 +247,9 @@
                                     <!-- 116x116 Rounded 8px Album Art -->
                                     <Grid Grid.Column="0" Width="116" Height="116">
                                         <Border CornerRadius="{StaticResource Radius.Card}"
-                                                Background="{StaticResource Brush.Elevated}"
-                                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                BorderThickness="1" />
+                                                Background="{StaticResource Brush.Elevated}" />
                                         <Border CornerRadius="{StaticResource Radius.Card}"
-                                                RenderOptions.BitmapScalingMode="HighQuality"
-                                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                BorderThickness="1">
+                                                RenderOptions.BitmapScalingMode="HighQuality">
                                             <Border.Background>
                                                 <ImageBrush Stretch="UniformToFill"
                                                             ImageSource="{Binding ArtistLatestRelease.CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
@@ -306,8 +287,7 @@
                                        Style="{StaticResource Text.Title2}"
                                        Margin="0,0,0,12" />
 
-                            <Border BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                    BorderThickness="0,1,0,0">
+                            <Border>
                                 <ListBox x:Name="FeaturedTracksList"
                                          Style="{StaticResource Style.ListBox.Inline}"
                                          ItemsSource="{Binding ArtistFeaturedTracks}"
@@ -361,8 +341,6 @@
                                                     <ControlTemplate TargetType="ListBoxItem">
                                                         <Border x:Name="RowBd"
                                                                 Background="{TemplateBinding Background}"
-                                                                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                                BorderThickness="0,0,0,0.5"
                                                                 CornerRadius="{StaticResource Radius.Small}"
                                                                 Padding="{TemplateBinding Padding}">
                                                             <ContentPresenter VerticalAlignment="Center" />
@@ -398,13 +376,9 @@
                                                 <!-- 32x32 Art + Hover Play / BouncyBar -->
                                                 <Grid Grid.Column="0" Width="32" Height="32">
                                                     <Border CornerRadius="{StaticResource Radius.Small}"
-                                                            Background="{StaticResource Brush.Elevated}"
-                                                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                            BorderThickness="1" />
+                                                            Background="{StaticResource Brush.Elevated}" />
                                                     <Border CornerRadius="{StaticResource Radius.Small}"
-                                                            RenderOptions.BitmapScalingMode="HighQuality"
-                                                            BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                            BorderThickness="1">
+                                                            RenderOptions.BitmapScalingMode="HighQuality">
                                                         <Border.Background>
                                                             <ImageBrush Stretch="UniformToFill"
                                                                         ImageSource="{Binding CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Mini}" />
@@ -464,9 +438,7 @@
                                                         Padding="5,2"
                                                         VerticalAlignment="Center"
                                                         CornerRadius="{StaticResource Radius.Badge}"
-                                                        Background="{StaticResource Brush.Surface}"
-                                                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                                        BorderThickness="1">
+                                                        Background="{StaticResource Brush.Elevated}">
                                                     <TextBlock Text="{Binding StreamSpec.FormattedBadge}"
                                                                Style="{StaticResource Text.TabularMono}"
                                                                FontSize="10" />
@@ -533,11 +505,9 @@
                             <Border Margin="0,0,12,0"
                                     Padding="16,14"
                                     CornerRadius="{StaticResource Radius.Card}"
-                                    Background="{StaticResource Brush.Surface}"
-                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                    BorderThickness="1">
+                                    Background="{StaticResource Brush.Surface}">
                                 <StackPanel>
-                                    <TextBlock Text="ALBUMS" Style="{StaticResource Text.Eyebrow}" />
+                                    <TextBlock Text="Albums" Style="{StaticResource Text.Eyebrow}" />
                                     <TextBlock Text="{Binding ArtistAlbums.Count}"
                                                Style="{StaticResource Text.Title1}"
                                                Margin="0,6,0,0" />
@@ -547,11 +517,9 @@
                             <Border Margin="0,0,12,0"
                                     Padding="16,14"
                                     CornerRadius="{StaticResource Radius.Card}"
-                                    Background="{StaticResource Brush.Surface}"
-                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                    BorderThickness="1">
+                                    Background="{StaticResource Brush.Surface}">
                                 <StackPanel>
-                                    <TextBlock Text="TRACKS" Style="{StaticResource Text.Eyebrow}" />
+                                    <TextBlock Text="Tracks" Style="{StaticResource Text.Eyebrow}" />
                                     <TextBlock Text="{Binding ArtistTracks.Count}"
                                                Style="{StaticResource Text.Title1}"
                                                Margin="0,6,0,0" />
@@ -561,11 +529,9 @@
                             <Border Margin="0,0,12,0"
                                     Padding="16,14"
                                     CornerRadius="{StaticResource Radius.Card}"
-                                    Background="{StaticResource Brush.Surface}"
-                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                    BorderThickness="1">
+                                    Background="{StaticResource Brush.Surface}">
                                 <StackPanel>
-                                    <TextBlock Text="TOTAL RUNTIME" Style="{StaticResource Text.Eyebrow}" />
+                                    <TextBlock Text="Total Runtime" Style="{StaticResource Text.Eyebrow}" />
                                     <TextBlock Text="{Binding ArtistTotalRuntimeText}"
                                                Style="{StaticResource Text.Title2}"
                                                Foreground="{StaticResource Brush.Text.Peak}"
@@ -575,11 +541,9 @@
 
                             <Border Padding="16,14"
                                     CornerRadius="{StaticResource Radius.Card}"
-                                    Background="{StaticResource Brush.Surface}"
-                                    BorderBrush="{StaticResource Brush.Border.Hairline}"
-                                    BorderThickness="1">
+                                    Background="{StaticResource Brush.Surface}">
                                 <StackPanel>
-                                    <TextBlock Text="AUDIO FORMATS" Style="{StaticResource Text.Eyebrow}" />
+                                    <TextBlock Text="Audio Formats" Style="{StaticResource Text.Eyebrow}" />
                                     <TextBlock Text="{Binding ArtistFormatsSummary}"
                                                Style="{StaticResource Text.Headline}"
                                                Foreground="{StaticResource Brush.Text.Peak}"
@@ -601,9 +565,7 @@
                 Opacity="0"
                 Visibility="Collapsed"
                 Padding="30,0"
-                Background="{StaticResource Brush.DockBackground}"
-                BorderBrush="{StaticResource Brush.Border.Hairline}"
-                BorderThickness="0,0,0,1">
+                Background="{StaticResource Brush.DockSurface}">
             <Grid MaxWidth="{StaticResource Width.MaxContent}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -614,8 +576,6 @@
                 <Border Grid.Column="0"
                         Width="30" Height="30"
                         CornerRadius="15"
-                        BorderBrush="{StaticResource Brush.Border.Hairline}"
-                        BorderThickness="1"
                         Margin="0,0,12,0"
                         VerticalAlignment="Center">
                     <Border.Background>

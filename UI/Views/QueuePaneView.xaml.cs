@@ -102,6 +102,37 @@ public partial class QueuePaneView : UserControl
             vm.PlayQueueItemCommand.Execute(selected);
             e.Handled = true;
         }
+        else if (effectiveKey == Key.Apps ||
+                 (effectiveKey == Key.F10 && (Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift))
+        {
+            if (QueueListBox.ItemContainerGenerator.ContainerFromItem(selected) is ListBoxItem container)
+            {
+                OpenDescendantContextMenu(container);
+                e.Handled = true;
+            }
+        }
+    }
+
+    private void HistoryListBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm) return;
+        if (HistoryListBox.SelectedItem is not Track selected) return;
+
+        Key effectiveKey = e.Key == Key.System ? e.SystemKey : e.Key;
+        if ((effectiveKey == Key.Enter || effectiveKey == Key.Space) && !IsInsideButton(e.OriginalSource as DependencyObject))
+        {
+            vm.PlaySelectedTrackCommand.Execute(selected);
+            e.Handled = true;
+        }
+        else if (effectiveKey == Key.Apps ||
+                 (effectiveKey == Key.F10 && (Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift))
+        {
+            if (HistoryListBox.ItemContainerGenerator.ContainerFromItem(selected) is ListBoxItem container)
+            {
+                OpenDescendantContextMenu(container);
+                e.Handled = true;
+            }
+        }
     }
 
     private void QueueItem_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -208,18 +239,31 @@ public partial class QueuePaneView : UserControl
     private void QueueMoreButton_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
-        if (sender is not DependencyObject origin) return;
-        DependencyObject? cur = origin;
+        if (sender is not UIElement btn) return;
+        DependencyObject? cur = btn;
         while (cur != null)
         {
             if (cur is FrameworkElement fe && fe.ContextMenu != null)
             {
-                fe.ContextMenu.PlacementTarget = fe;
-                fe.ContextMenu.Placement = PlacementMode.MousePoint;
-                fe.ContextMenu.IsOpen = true;
+                AuraAudio.UI.Helpers.FluidBehaviors.OpenContextMenu(fe.ContextMenu, btn, PlacementMode.Bottom);
                 return;
             }
             cur = AuraAudio.UI.Helpers.TreeNavigationHelper.GetParent(cur);
+        }
+    }
+
+    private static void OpenDescendantContextMenu(DependencyObject container)
+    {
+        int count = VisualTreeHelper.GetChildrenCount(container);
+        for (int i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(container, i);
+            if (child is FrameworkElement fe && fe.ContextMenu != null)
+            {
+                AuraAudio.UI.Helpers.FluidBehaviors.OpenContextMenu(fe.ContextMenu, fe, PlacementMode.Bottom);
+                return;
+            }
+            OpenDescendantContextMenu(child);
         }
     }
 

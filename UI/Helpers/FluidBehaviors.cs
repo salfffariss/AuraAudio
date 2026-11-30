@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace AuraAudio.UI.Helpers;
 
@@ -76,6 +77,49 @@ public static class FluidBehaviors
             typeof(bool),
             typeof(FluidBehaviors),
             new PropertyMetadata(false));
+
+    public static readonly DependencyProperty SpinWhileVisibleProperty =
+        DependencyProperty.RegisterAttached(
+            "SpinWhileVisible",
+            typeof(bool),
+            typeof(FluidBehaviors),
+            new PropertyMetadata(false, OnSpinWhileVisibleChanged));
+
+    public static bool GetSpinWhileVisible(DependencyObject obj) => (bool)obj.GetValue(SpinWhileVisibleProperty);
+    public static void SetSpinWhileVisible(DependencyObject obj, bool value) => obj.SetValue(SpinWhileVisibleProperty, value);
+
+    private static readonly DependencyProperty IsSpinActiveProperty =
+        DependencyProperty.RegisterAttached(
+            "IsSpinActive",
+            typeof(bool),
+            typeof(FluidBehaviors),
+            new PropertyMetadata(false));
+
+    private static readonly DependencyProperty SpinnerReducedMotionCallbackProperty =
+        DependencyProperty.RegisterAttached(
+            "SpinnerReducedMotionCallback",
+            typeof(Action),
+            typeof(FluidBehaviors),
+            new PropertyMetadata(null));
+
+    internal static bool IsSpinningForTest(DependencyObject obj) => (bool)obj.GetValue(IsSpinActiveProperty);
+
+    public static readonly DependencyProperty RespectReducedMotionPopupProperty =
+        DependencyProperty.RegisterAttached(
+            "RespectReducedMotionPopup",
+            typeof(bool),
+            typeof(FluidBehaviors),
+            new PropertyMetadata(false, OnRespectReducedMotionPopupChanged));
+
+    public static bool GetRespectReducedMotionPopup(DependencyObject obj) => (bool)obj.GetValue(RespectReducedMotionPopupProperty);
+    public static void SetRespectReducedMotionPopup(DependencyObject obj, bool value) => obj.SetValue(RespectReducedMotionPopupProperty, value);
+
+    private static readonly DependencyProperty PopupReducedMotionCallbackProperty =
+        DependencyProperty.RegisterAttached(
+            "PopupReducedMotionCallback",
+            typeof(Action),
+            typeof(FluidBehaviors),
+            new PropertyMetadata(null));
 
     private static void OnEnablePressScaleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -362,7 +406,7 @@ public static class FluidBehaviors
         TreeNavigationHelper.FindAncestor<Thumb>(source) != null;
 
     /// <summary>
-    /// Membuka ContextMenu milik ancestor ListBoxItem saat tombol aksi cepat diklik kiri.
+    /// Opens the ancestor ListBoxItem ContextMenu when triggered by mouse click or keyboard activation.
     /// </summary>
     public static void OpenAncestorContextMenu(DependencyObject? origin)
     {
@@ -371,9 +415,222 @@ public static class FluidBehaviors
         {
             item.IsSelected = true;
             item.Focus();
-            item.ContextMenu.PlacementTarget = item;
-            item.ContextMenu.Placement = PlacementMode.MousePoint;
-            item.ContextMenu.IsOpen = true;
+            bool fromKeyboard = origin is UIElement u && u.IsKeyboardFocused;
+            OpenContextMenu(item.ContextMenu, item, fromKeyboard ? PlacementMode.Bottom : PlacementMode.MousePoint);
+        }
+    }
+
+    /// <summary>
+    /// Opens a ContextMenu anchored to a target element with consistent placement behavior.
+    /// </summary>
+    public static void OpenContextMenu(ContextMenu menu, UIElement placementTarget, PlacementMode placement = PlacementMode.Bottom)
+    {
+        menu.PlacementTarget = placementTarget;
+        menu.Placement = placement;
+        menu.IsOpen = true;
+    }
+
+    private static void OnSpinWhileVisibleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not FrameworkElement fe) return;
+
+        fe.Loaded -= Spinner_OnStateEvent;
+        fe.Unloaded -= Spinner_OnUnloaded;
+        fe.IsVisibleChanged -= Spinner_OnIsVisibleChanged;
+        DetachReducedMotionHandler(fe, SpinnerReducedMotionCallbackProperty);
+
+        if ((bool)e.NewValue)
+        {
+            EnsureRotateTransform(fe);
+            fe.Loaded += Spinner_OnStateEvent;
+            fe.Unloaded += Spinner_OnUnloaded;
+            fe.IsVisibleChanged += Spinner_OnIsVisibleChanged;
+            if (fe.IsLoaded)
+            {
+                AttachSpinnerReducedMotionHandler(fe);
+            }
+            UpdateSpinnerAnimation(fe);
+        }
+        else
+        {
+            StopSpinnerAnimation(fe);
+        }
+    }
+
+    private static void Spinner_OnStateEvent(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement fe)
+        {
+            AttachSpinnerReducedMotionHandler(fe);
+            UpdateSpinnerAnimation(fe);
+        }
+    }
+
+    private static void Spinner_OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement fe)
+        {
+            DetachReducedMotionHandler(fe, SpinnerReducedMotionCallbackProperty);
+            StopSpinnerAnimation(fe);
+        }
+    }
+
+    private static void Spinner_OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is FrameworkElement fe)
+        {
+            UpdateSpinnerAnimation(fe);
+        }
+    }
+
+    private static void AttachSpinnerReducedMotionHandler(FrameworkElement fe)
+    {
+        if (fe.GetValue(SpinnerReducedMotionCallbackProperty) is Action) return;
+
+        void Handler()
+        {
+            if (fe.Dispatcher.CheckAccess())
+            {
+                UpdateSpinnerAnimation(fe);
+            }
+            else
+            {
+                fe.Dispatcher.BeginInvoke(() => UpdateSpinnerAnimation(fe));
+            }
+        }
+
+        fe.SetValue(SpinnerReducedMotionCallbackProperty, (Action)Handler);
+        SpringAnimator.ReducedMotionChanged += Handler;
+    }
+
+    private static void UpdateSpinnerAnimation(FrameworkElement fe)
+    {
+        bool shouldSpin = GetSpinWhileVisible(fe) && fe.IsLoaded && fe.IsVisible && !SpringAnimator.IsReducedMotion;
+        if (!shouldSpin)
+        {
+            StopSpinnerAnimation(fe);
+            return;
+        }
+
+        if ((bool)fe.GetValue(IsSpinActiveProperty))
+        {
+            return;
+        }
+
+        var rotate = EnsureRotateTransform(fe);
+        var anim = new DoubleAnimation(0.0, 360.0, new Duration(TimeSpan.FromSeconds(0.9)))
+        {
+            RepeatBehavior = RepeatBehavior.Forever
+        };
+        rotate.BeginAnimation(RotateTransform.AngleProperty, anim, HandoffBehavior.SnapshotAndReplace);
+        fe.SetValue(IsSpinActiveProperty, true);
+    }
+
+    private static void StopSpinnerAnimation(FrameworkElement fe)
+    {
+        if (fe.RenderTransform is RotateTransform rotate)
+        {
+            rotate.BeginAnimation(RotateTransform.AngleProperty, null);
+            rotate.Angle = 0.0;
+        }
+        fe.SetValue(IsSpinActiveProperty, false);
+    }
+
+    private static RotateTransform EnsureRotateTransform(FrameworkElement fe)
+    {
+        fe.RenderTransformOrigin = new Point(0.5, 0.5);
+        if (fe.RenderTransform is RotateTransform existing && !existing.IsFrozen)
+        {
+            return existing;
+        }
+
+        var rotate = new RotateTransform(0.0);
+        fe.RenderTransform = rotate;
+        return rotate;
+    }
+
+    private static void OnRespectReducedMotionPopupChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not Popup popup) return;
+
+        popup.Loaded -= Popup_OnLoaded;
+        popup.Unloaded -= Popup_OnUnloaded;
+        popup.Opened -= Popup_OnOpened;
+        DetachReducedMotionHandler(popup, PopupReducedMotionCallbackProperty);
+
+        if ((bool)e.NewValue)
+        {
+            popup.Loaded += Popup_OnLoaded;
+            popup.Unloaded += Popup_OnUnloaded;
+            popup.Opened += Popup_OnOpened;
+            if (popup.IsLoaded)
+            {
+                AttachPopupReducedMotionHandler(popup);
+            }
+            UpdatePopupAnimation(popup);
+        }
+    }
+
+    private static void Popup_OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is Popup popup)
+        {
+            AttachPopupReducedMotionHandler(popup);
+            UpdatePopupAnimation(popup);
+        }
+    }
+
+    private static void Popup_OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is Popup popup)
+        {
+            DetachReducedMotionHandler(popup, PopupReducedMotionCallbackProperty);
+        }
+    }
+
+    private static void Popup_OnOpened(object? sender, EventArgs e)
+    {
+        if (sender is Popup popup)
+        {
+            UpdatePopupAnimation(popup);
+        }
+    }
+
+    private static void AttachPopupReducedMotionHandler(Popup popup)
+    {
+        if (popup.GetValue(PopupReducedMotionCallbackProperty) is Action) return;
+
+        void Handler()
+        {
+            if (popup.Dispatcher.CheckAccess())
+            {
+                UpdatePopupAnimation(popup);
+            }
+            else
+            {
+                popup.Dispatcher.BeginInvoke(() => UpdatePopupAnimation(popup));
+            }
+        }
+
+        popup.SetValue(PopupReducedMotionCallbackProperty, (Action)Handler);
+        SpringAnimator.ReducedMotionChanged += Handler;
+    }
+
+    private static void UpdatePopupAnimation(Popup popup)
+    {
+        PopupAnimation desired = SpringAnimator.IsReducedMotion ? PopupAnimation.None : PopupAnimation.Fade;
+        if (popup.PopupAnimation != desired)
+        {
+            popup.PopupAnimation = desired;
+        }
+    }
+
+    private static void DetachReducedMotionHandler(DependencyObject target, DependencyProperty handlerProp)
+    {
+        if (target.GetValue(handlerProp) is Action handler)
+        {
+            SpringAnimator.ReducedMotionChanged -= handler;
+            target.ClearValue(handlerProp);
         }
     }
 }

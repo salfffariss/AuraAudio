@@ -68,8 +68,7 @@
     <Style x:Key="Style.Button.Secondary" TargetType="Button">
         <Setter Property="Background" Value="{StaticResource Brush.Button.SecondaryFill}" />
         <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="FontFamily" Value="{StaticResource Font.Primary}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -83,8 +82,6 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd"
                             Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{StaticResource Radius.ButtonPill}"
                             Padding="{TemplateBinding Padding}"
                             SnapsToDevicePixels="True">
@@ -95,14 +92,13 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Button.SecondaryHover}" />
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Border.ControlHover}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Button.SecondaryPressed}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{StaticResource Brush.Text.DisabledElevated}" />
-                            <Setter TargetName="Bd" Property="Opacity" Value="0.6" />
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.5" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -385,8 +381,8 @@
         <Setter Property="CaretBrush" Value="{StaticResource Brush.Text.Peak}" />
         <Setter Property="SelectionBrush" Value="{StaticResource Brush.Neutral.40}" />
         <Setter Property="SelectionTextBrush" Value="{StaticResource Brush.Text.Peak}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1.5" />
         <Setter Property="FontFamily" Value="{StaticResource Font.Primary}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Padding" Value="10,6" />
@@ -408,10 +404,14 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Border.ControlHover}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Hover.Elevated}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Border.Strong}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Focus.Outer}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Text.DisabledElevated}" />
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.5" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -458,23 +458,27 @@
                             Width="40"
                             Height="22"
                             CornerRadius="11"
-                            Background="{StaticResource Brush.Surface}"
-                            BorderBrush="{StaticResource Brush.Border.Control}"
-                            BorderThickness="1"
+                            Background="{StaticResource Brush.Elevated}"
                             SnapsToDevicePixels="True">
                         <Border x:Name="Knob"
                                 Width="16"
                                 Height="16"
-                                Margin="2,0"
+                                Margin="3,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
                                 CornerRadius="8"
                                 Background="{StaticResource Brush.Icon.Default}" />
                     </Border>
                     <ControlTemplate.Triggers>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsChecked" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource Brush.Hover.Elevated}" />
+                        </MultiTrigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Track" Property="Background" Value="{StaticResource Brush.Button.PrimaryFill}" />
-                            <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource Brush.Button.PrimaryFill}" />
                             <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
                             <Setter TargetName="Knob" Property="Background" Value="{StaticResource Brush.Icon.OnWhite}" />
                         </Trigger>
@@ -793,10 +797,9 @@
          TOOLTIP, CONTEXTMENU, MENUITEM & SEPARATOR
          =================================================================== -->
     <Style TargetType="ToolTip">
-        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
+        <Setter Property="Background" Value="{StaticResource Brush.Elevated}" />
         <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="FontFamily" Value="{StaticResource Font.Primary}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Padding" Value="10,6" />
@@ -804,8 +807,6 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ToolTip">
                     <Border Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{StaticResource Radius.Control}"
                             Padding="{TemplateBinding Padding}"
                             SnapsToDevicePixels="True">
@@ -819,16 +820,13 @@
     <Style TargetType="ContextMenu">
         <Setter Property="Background" Value="{StaticResource Brush.Elevated}" />
         <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="4" />
         <Setter Property="HasDropShadow" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
                     <Border Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{StaticResource Radius.Card}"
                             Padding="{TemplateBinding Padding}"
                             SnapsToDevicePixels="True">
@@ -891,12 +889,15 @@
 
     <Style TargetType="Separator">
         <Setter Property="Height" Value="1" />
-        <Setter Property="Margin" Value="8,4" />
-        <Setter Property="Background" Value="{StaticResource Brush.Border.Hairline}" />
+        <Setter Property="Margin" Value="10,4" />
+        <Setter Property="Background" Value="{StaticResource Brush.Neutral.25}" />
+        <Setter Property="Opacity" Value="0.45" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Separator">
-                    <Border Height="{TemplateBinding Height}" Background="{TemplateBinding Background}" />
+                    <Border Height="{TemplateBinding Height}"
+                            Background="{TemplateBinding Background}"
+                            Opacity="{TemplateBinding Opacity}" />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -905,13 +906,15 @@
     <!-- Override WPF's built-in MenuItem.SeparatorStyleKey (removes legacy 30px left icon-gutter indent) -->
     <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
         <Setter Property="Height" Value="1" />
-        <Setter Property="Margin" Value="8,4" />
-        <Setter Property="Background" Value="{StaticResource Brush.Border.Hairline}" />
+        <Setter Property="Margin" Value="10,4" />
+        <Setter Property="Background" Value="{StaticResource Brush.Neutral.25}" />
+        <Setter Property="Opacity" Value="0.45" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Separator">
                     <Border Height="{TemplateBinding Height}"
                             Background="{TemplateBinding Background}"
+                            Opacity="{TemplateBinding Opacity}"
                             SnapsToDevicePixels="True" />
                 </ControlTemplate>
             </Setter.Value>
@@ -1005,7 +1008,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Hover.Dark}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Hover.Elevated}" />
                             <Setter Property="Foreground" Value="{StaticResource Brush.Text.Peak}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
@@ -1022,8 +1025,7 @@
     <Style TargetType="ComboBox">
         <Setter Property="Background" Value="{StaticResource Brush.Elevated}" />
         <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border.Control}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="FontFamily" Value="{StaticResource Font.Primary}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="34" />
@@ -1041,8 +1043,6 @@
                                 <ControlTemplate TargetType="ToggleButton">
                                     <Border x:Name="Bd"
                                             Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}"
-                                            BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}"
-                                            BorderThickness="{Binding BorderThickness, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                             CornerRadius="{StaticResource Radius.Control}"
                                             SnapsToDevicePixels="True">
                                         <Path Data="M0,0 L4,4 L8,0"
@@ -1055,7 +1055,12 @@
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
                                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Hover.Elevated}" />
-                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Border.ControlHover}" />
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.SelectedRow}" />
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -1065,6 +1070,8 @@
                                           IsHitTestVisible="False"
                                           Content="{TemplateBinding SelectionBoxItem}"
                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                          ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
                                           Margin="10,0,28,0"
                                           VerticalAlignment="Center"
                                           HorizontalAlignment="Left" />
@@ -1073,14 +1080,13 @@
                                IsOpen="{TemplateBinding IsDropDownOpen}"
                                AllowsTransparency="True"
                                Focusable="False"
+                               helpers:FluidBehaviors.RespectReducedMotionPopup="True"
                                PopupAnimation="Fade">
                             <Border MinWidth="{TemplateBinding ActualWidth}"
                                     MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                     Margin="0,4,0,0"
                                     Padding="4"
                                     Background="{StaticResource Brush.Elevated}"
-                                    BorderBrush="{StaticResource Brush.Border.Control}"
-                                    BorderThickness="1"
                                     CornerRadius="{StaticResource Radius.Card}">
                                 <ScrollViewer SnapsToDevicePixels="True">
                                     <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />

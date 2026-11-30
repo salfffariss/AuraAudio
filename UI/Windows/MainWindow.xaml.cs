@@ -31,6 +31,7 @@ public partial class MainWindow : Window
     private bool _isFullScreenVisibleState;
     private bool _isClosingMainWindow;
     private bool _isDraggingScrubber;
+    private WeakReference<IInputElement>? _preSheetFocusedElement;
 
     public MainWindow() : this(new MainViewModel())
     {
@@ -272,12 +273,20 @@ public partial class MainWindow : Window
     {
         if (isOpen)
         {
+            if (_preSheetFocusedElement == null)
+            {
+                IInputElement? current = Keyboard.FocusedElement ?? FocusManager.GetFocusedElement(this);
+                if (current != null && !ReferenceEquals(current, this) && !IsInsideModalOverlay(current as DependencyObject))
+                {
+                    _preSheetFocusedElement = new WeakReference<IInputElement>(current);
+                }
+            }
             sheet.Visibility = Visibility.Visible;
             playOpen();
         }
         else
         {
-            FocusWindowRoot();
+            RestoreFocusAfterModalClose();
             if (sheet.Visibility != Visibility.Visible) return;
 
             playClose(() =>
@@ -292,6 +301,42 @@ public partial class MainWindow : Window
                 }
             });
         }
+    }
+
+    private bool IsInsideModalOverlay(DependencyObject? element)
+    {
+        if (element == null) return false;
+        return TreeNavigationHelper.FindAncestor<AuraAudio.UI.Views.InfoInspectorSheet>(element) != null ||
+               TreeNavigationHelper.FindAncestor<AuraAudio.UI.Views.AddToPlaylistSheet>(element) != null ||
+               TreeNavigationHelper.FindAncestor<AuraAudio.UI.Views.RenamePlaylistSheet>(element) != null;
+    }
+
+    private void RestoreFocusAfterModalClose()
+    {
+        bool anySheetOpen = _viewModel.Presentation.IsInfoSheetOpen ||
+                            _viewModel.IsAddToPlaylistSheetOpen ||
+                            _viewModel.IsRenamePlaylistSheetOpen;
+        if (anySheetOpen)
+        {
+            FocusWindowRoot();
+            return;
+        }
+
+        if (_preSheetFocusedElement != null &&
+            _preSheetFocusedElement.TryGetTarget(out IInputElement? target) &&
+            target is UIElement uie &&
+            uie.IsVisible &&
+            uie.IsEnabled &&
+            uie.Focusable)
+        {
+            _preSheetFocusedElement = null;
+            FocusManager.SetFocusedElement(this, target);
+            Keyboard.Focus(target);
+            return;
+        }
+
+        _preSheetFocusedElement = null;
+        FocusWindowRoot();
     }
 
     private void SyncFullScreenStage()
@@ -725,7 +770,8 @@ public partial class MainWindow : Window
 
     private void GlobalSearchBox_GotFocus(object sender, RoutedEventArgs e)
     {
-        SearchPillBorder.BorderBrush = (System.Windows.Media.Brush)FindResource("Brush.Border.Strong");
+        SearchPillBorder.BorderBrush = (System.Windows.Media.Brush)FindResource("Brush.Focus.Outer");
+        SearchPillBorder.Background = (System.Windows.Media.Brush)FindResource("Brush.Elevated");
         if (_viewModel.Search.HasQuery && _viewModel.Search.HasQuickHints)
         {
             _viewModel.Search.IsHintsOpen = true;
@@ -734,7 +780,8 @@ public partial class MainWindow : Window
 
     private void GlobalSearchBox_LostFocus(object sender, RoutedEventArgs e)
     {
-        SearchPillBorder.BorderBrush = (System.Windows.Media.Brush)FindResource("Brush.Border.Control");
+        SearchPillBorder.BorderBrush = System.Windows.Media.Brushes.Transparent;
+        SearchPillBorder.Background = (System.Windows.Media.Brush)FindResource("Brush.Surface");
     }
 
     private void GlobalSearchBox_KeyDown(object sender, KeyEventArgs e)
@@ -1105,6 +1152,13 @@ public partial class MainWindow : Window
                 else if (_viewModel.Presentation.IsSignalPathFlyoutOpen)
                 {
                     _viewModel.Presentation.IsSignalPathFlyoutOpen = false;
+                    DockAudioBadgeButton.Focus();
+                    e.Handled = true;
+                }
+                else if (VolumeToggleBtn.IsChecked == true)
+                {
+                    VolumeToggleBtn.IsChecked = false;
+                    VolumeToggleBtn.Focus();
                     e.Handled = true;
                 }
                 else if (_viewModel.Presentation.IsFullScreenOpen)

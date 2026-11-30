@@ -38,7 +38,7 @@ public static class LocalizationManager
 
             var newDict = new ResourceDictionary
             {
-                Source = new Uri($"/UI/Resources/Strings.{langCode}.xaml", UriKind.RelativeOrAbsolute)
+                Source = new Uri($"/AuraAudio;component/UI/Resources/Strings.{langCode}.xaml", UriKind.Relative)
             };
 
             if (existingDict != null)
@@ -52,7 +52,21 @@ public static class LocalizationManager
             }
 
             _currentLanguage = langCode;
-            LanguageChanged?.Invoke();
+            var handlers = LanguageChanged;
+            if (handlers != null)
+            {
+                foreach (Delegate del in handlers.GetInvocationList())
+                {
+                    try
+                    {
+                        ((Action)del)();
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"[LocalizationManager Warning] Listener error: {ex.Message}");
+                    }
+                }
+            }
         }
         catch (Exception ex)
         {

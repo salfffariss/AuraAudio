@@ -39,6 +39,7 @@
     <Color x:Key="Color.Overlay.ArtworkScrimBottom">#A6000000</Color>
     <Color x:Key="Color.Overlay.ZebraRow">#08FFFFFF</Color>
     <Color x:Key="Color.Overlay.TranslucentChrome">#EB0B0B0B</Color>
+    <Color x:Key="Color.Overlay.DockSurface">#F21B1B1B</Color>
     <Color x:Key="Color.Overlay.DockMaskTop">#00121212</Color>
     <Color x:Key="Color.Overlay.DockMaskMid">#E6121212</Color>
     <Color x:Key="Color.Overlay.LyricsHoverPill">#14FFFFFF</Color>
@@ -75,6 +76,7 @@
     <SolidColorBrush x:Key="Brush.Elevated" Color="{StaticResource Color.Neutral.20}" />
     <SolidColorBrush x:Key="Brush.SelectedRow" Color="{StaticResource Color.Neutral.25}" />
     <SolidColorBrush x:Key="Brush.DockBackground" Color="{StaticResource Color.Overlay.TranslucentChrome}" />
+    <SolidColorBrush x:Key="Brush.DockSurface" Color="{StaticResource Color.Overlay.DockSurface}" />
     <SolidColorBrush x:Key="Brush.SpectrumCanvas" Color="{StaticResource Color.Neutral.05}" />
 
     <!-- Semantic Borders & Separators -->

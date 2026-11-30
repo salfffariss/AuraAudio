@@ -108,7 +108,6 @@ public class SpekSpectrumControl : FrameworkElement
         bool isEn = string.Equals(LocalizationManager.CurrentLanguage, "en", StringComparison.OrdinalIgnoreCase);
 
         Brush bgBrush = ResolveBrush("Brush.SpectrumCanvas");
-        Brush borderBrush = ResolveBrush("Brush.Border.Hairline");
         Brush gridBrush = ResolveBrush("Brush.Spectrum.GridLine");
         Brush axisTextBrush = ResolveBrush("Brush.Text.Tertiary");
         Brush cdMarkerBrush = ResolveBrush("Brush.Neutral.65");
@@ -116,7 +115,6 @@ public class SpekSpectrumControl : FrameworkElement
         Brush peakBrush = ResolveBrush("Brush.Neutral.100");
         Brush fillBrush = ResolveBrush("Brush.Spectrum.Fill");
 
-        var borderPen = new Pen(borderBrush, 1.0);
         var gridPen = new Pen(gridBrush, 0.8) { DashStyle = GridDash };
         var cdPen = new Pen(cdMarkerBrush, 1.2) { DashStyle = CdLimitDash };
         var cutoffPen = new Pen(peakBrush, 1.6) { DashStyle = CutoffDash };
@@ -132,7 +130,7 @@ public class SpekSpectrumControl : FrameworkElement
         double plotHeight = Math.Max(10.0, height - topMargin - bottomMargin);
         Rect plotRect = new(leftMargin, topMargin, plotWidth, plotHeight);
 
-        dc.DrawRoundedRectangle(bgBrush, borderPen, plotRect, 8, 8);
+        dc.DrawRoundedRectangle(bgBrush, null, plotRect, 8, 8);
 
         if (Report?.SpectrumDbBins == null || Report.SpectrumDbBins.Length == 0)
         {

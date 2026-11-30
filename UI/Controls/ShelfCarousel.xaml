@@ -81,14 +81,13 @@
                     FocusVisualStyle="{StaticResource Style.FocusVisual.Monochrome}"
                     helpers:FluidBehaviors.EnablePressScale="True"
                     Click="ScrollLeft_Click"
-                    ToolTip="Scroll Left">
+                    AutomationProperties.Name="{DynamicResource Str_A11y_ScrollLeft}"
+                    ToolTip="{DynamicResource Str_A11y_ScrollLeft}">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd"
                                 CornerRadius="16"
-                                Background="{StaticResource Brush.Elevated}"
-                                BorderBrush="{StaticResource Brush.Border.Control}"
-                                BorderThickness="1">
+                                Background="{StaticResource Brush.Elevated}">
                             <Path Width="7" Height="12" Stretch="Uniform"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                   Stroke="{StaticResource Brush.Icon.Active}"
@@ -98,7 +97,6 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.SelectedRow}" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Border.Strong}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -117,14 +115,13 @@
                     FocusVisualStyle="{StaticResource Style.FocusVisual.Monochrome}"
                     helpers:FluidBehaviors.EnablePressScale="True"
                     Click="ScrollRight_Click"
-                    ToolTip="Scroll Right">
+                    AutomationProperties.Name="{DynamicResource Str_A11y_ScrollRight}"
+                    ToolTip="{DynamicResource Str_A11y_ScrollRight}">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd"
                                 CornerRadius="16"
-                                Background="{StaticResource Brush.Elevated}"
-                                BorderBrush="{StaticResource Brush.Border.Control}"
-                                BorderThickness="1">
+                                Background="{StaticResource Brush.Elevated}">
                             <Path Width="7" Height="12" Stretch="Uniform"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                   Stroke="{StaticResource Brush.Icon.Active}"
@@ -134,7 +131,6 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.SelectedRow}" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Border.Strong}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

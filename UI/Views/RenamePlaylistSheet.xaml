@@ -14,8 +14,6 @@
                 VerticalAlignment="Center"
                 CornerRadius="{StaticResource Radius.Sheet}"
                 Background="{StaticResource Brush.Surface}"
-                BorderBrush="{StaticResource Brush.Border.Control}"
-                BorderThickness="1"
                 Padding="22,20"
                 MouseLeftButtonDown="SheetCard_MouseLeftButtonDown">
             <StackPanel>
@@ -28,8 +26,9 @@
                     <Button Style="{StaticResource Style.Button.Icon}"
                             HorizontalAlignment="Right"
                             AutomationProperties.AutomationId="Aura.RenamePlaylist.Close"
+                            AutomationProperties.Name="{DynamicResource Str_A11y_Close}"
                             Command="{Binding CancelRenameSheetCommand}"
-                            ToolTip="Cancel (Esc)">
+                            ToolTip="{DynamicResource Str_A11y_CancelEscTip}">
                         <Path Width="10" Height="10" Stretch="Uniform"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                               StrokeThickness="1.5"

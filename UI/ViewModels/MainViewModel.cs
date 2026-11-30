@@ -628,8 +628,23 @@ public class MainViewModel : ViewModelBase, IDisposable
     public bool IsPlaying
     {
         get => _isPlaying;
-        set => SetProperty(ref _isPlaying, value);
+        set
+        {
+            if (SetProperty(ref _isPlaying, value))
+            {
+                OnPropertyChanged(nameof(PlayPauseAccessibleName));
+                OnPropertyChanged(nameof(PlayPauseToolTip));
+            }
+        }
     }
+
+    public string PlayPauseAccessibleName => IsPlaying
+        ? AuraAudio.UI.Helpers.LocalizationManager.GetString("Str_A11y_Pause", "Pause")
+        : AuraAudio.UI.Helpers.LocalizationManager.GetString("Str_A11y_Play", "Play");
+
+    public string PlayPauseToolTip => IsPlaying
+        ? AuraAudio.UI.Helpers.LocalizationManager.GetString("Str_A11y_PauseTip", "Pause (Space)")
+        : AuraAudio.UI.Helpers.LocalizationManager.GetString("Str_A11y_PlayTip", "Play (Space)");
 
     public TimeSpan CurrentTime
     {
@@ -768,11 +783,21 @@ public class MainViewModel : ViewModelBase, IDisposable
             if (SetProperty(ref _isMuted, value))
             {
                 OnPropertyChanged(nameof(IsSoundMuted));
+                OnPropertyChanged(nameof(MuteAccessibleName));
+                OnPropertyChanged(nameof(MuteToolTip));
             }
         }
     }
 
     public bool IsSoundMuted => IsMuted || Volume <= 0;
+
+    public string MuteAccessibleName => IsSoundMuted
+        ? AuraAudio.UI.Helpers.LocalizationManager.GetString("Str_A11y_Unmute", "Unmute")
+        : AuraAudio.UI.Helpers.LocalizationManager.GetString("Str_A11y_Mute", "Mute");
+
+    public string MuteToolTip => IsSoundMuted
+        ? AuraAudio.UI.Helpers.LocalizationManager.GetString("Str_A11y_UnmuteTip", "Unmute (M)")
+        : AuraAudio.UI.Helpers.LocalizationManager.GetString("Str_A11y_MuteTip", "Mute (M)");
 
     public float Volume
     {
@@ -785,6 +810,8 @@ public class MainViewModel : ViewModelBase, IDisposable
                 if (value > 0 && IsMuted) IsMuted = false;
                 else if (value <= 0 && !IsMuted) IsMuted = true;
                 OnPropertyChanged(nameof(IsSoundMuted));
+                OnPropertyChanged(nameof(MuteAccessibleName));
+                OnPropertyChanged(nameof(MuteToolTip));
             }
         }
     }
@@ -1090,23 +1117,7 @@ public class MainViewModel : ViewModelBase, IDisposable
             AuraAudio.UI.Helpers.LocalizationManager.SetLanguage(savedLang);
         }
 
-        AuraAudio.UI.Helpers.LocalizationManager.LanguageChanged += () =>
-        {
-            OnPropertyChanged(nameof(CurrentLanguage));
-            OnPropertyChanged(nameof(ShuffleToolTip));
-            OnPropertyChanged(nameof(RepeatToolTip));
-            OnPropertyChanged(nameof(EmptyLibraryTitle));
-            OnPropertyChanged(nameof(EmptyLibraryDesc));
-            OnPropertyChanged(nameof(CurrentIntegrityReport));
-            RefreshSidebarDriverStatus();
-            UpdateLibraryStatsText();
-            RefreshQueue();
-            LoadSelectedPlaylistTracks();
-            RefreshCurrentTrackExtendedContext();
-            NotifyBreadcrumbChanged();
-            if (DisplayedAlbums.Count > 0) LoadAlbums();
-            if (DisplayedArtists.Count > 0) LoadArtists(SearchQuery);
-        };
+        AuraAudio.UI.Helpers.LocalizationManager.LanguageChanged += OnLanguageChanged;
 
         ToggleLanguageCommand = new RelayCommand(() =>
         {
@@ -3324,6 +3335,30 @@ public class MainViewModel : ViewModelBase, IDisposable
         }
     }
 
+    private void OnLanguageChanged()
+    {
+        if (_isDisposed) return;
+
+        OnPropertyChanged(nameof(CurrentLanguage));
+        OnPropertyChanged(nameof(ShuffleToolTip));
+        OnPropertyChanged(nameof(RepeatToolTip));
+        OnPropertyChanged(nameof(PlayPauseAccessibleName));
+        OnPropertyChanged(nameof(PlayPauseToolTip));
+        OnPropertyChanged(nameof(MuteAccessibleName));
+        OnPropertyChanged(nameof(MuteToolTip));
+        OnPropertyChanged(nameof(EmptyLibraryTitle));
+        OnPropertyChanged(nameof(EmptyLibraryDesc));
+        OnPropertyChanged(nameof(CurrentIntegrityReport));
+        RefreshSidebarDriverStatus();
+        UpdateLibraryStatsText();
+        RefreshQueue();
+        LoadSelectedPlaylistTracks();
+        RefreshCurrentTrackExtendedContext();
+        NotifyBreadcrumbChanged();
+        if (DisplayedAlbums.Count > 0) LoadAlbums();
+        if (DisplayedArtists.Count > 0) LoadArtists(SearchQuery);
+    }
+
     private bool _isDisposed;
 
     public void Dispose()
@@ -3331,6 +3366,7 @@ public class MainViewModel : ViewModelBase, IDisposable
         if (_isDisposed) return;
         _isDisposed = true;
 
+        AuraAudio.UI.Helpers.LocalizationManager.LanguageChanged -= OnLanguageChanged;
         _controller.PlaybackFailed -= OnControllerPlaybackFailed;
         Inspector.PropertyChanged -= OnInspectorPropertyChanged;
         Inspector.Dispose();
