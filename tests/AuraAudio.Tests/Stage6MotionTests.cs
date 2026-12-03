@@ -1,9 +1,13 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using AuraAudio.UI.Controls;
 using AuraAudio.UI.Helpers;
+using AuraAudio.UI.ViewModels;
+using AuraAudio.UI.Views;
+using AuraAudio.UI.Windows;
 using Xunit;
 
 namespace AuraAudio.Tests;
@@ -182,6 +186,167 @@ public class Stage6MotionTests
             {
                 host.Close();
                 SpringAnimator.ForceReducedMotionOverride = originalOverride;
+            }
+        });
+    }
+
+    [Fact]
+    public void DirectScrub_TrackClick_IsIdempotentWithoutDoubleJump_ForwardAndBackward()
+    {
+        WpfStaTestRunner.Run(() =>
+        {
+            foreach (var (styleKey, width) in new[]
+            {
+                ("Style.Slider.MonochromeScrubber", 300.0),
+                ("Style.Slider.FullScreenScrubber", 400.0)
+            })
+            {
+                var slider = new Slider
+                {
+                    Width = width,
+                    Minimum = 0,
+                    Maximum = 302,
+                    Value = 133,
+                    Style = (Style)Application.Current.FindResource(styleKey)
+                };
+                FluidBehaviors.SetEnableDirectScrub(slider, true);
+
+                bool previewDownReachedHost = false;
+                slider.PreviewMouseLeftButtonDown += (_, _) => previewDownReachedHost = true;
+
+                var host = new Window
+                {
+                    Width = width + 40,
+                    Height = 120,
+                    Content = slider,
+                    ShowInTaskbar = false,
+                    WindowStyle = WindowStyle.None,
+                    Left = -20000,
+                    Top = -20000
+                };
+
+                try
+                {
+                    host.Show();
+                    host.UpdateLayout();
+
+                    Assert.False(slider.IsMoveToPointEnabled);
+
+                    var track = Assert.IsType<Track>(slider.Template.FindName("PART_Track", slider));
+                    Assert.NotNull(track.DecreaseRepeatButton);
+                    Assert.NotNull(track.IncreaseRepeatButton);
+                    Assert.False(track.DecreaseRepeatButton!.IsHitTestVisible);
+                    Assert.False(track.IncreaseRepeatButton!.IsHitTestVisible);
+
+                    double thumbW = track.Thumb?.ActualWidth ?? 0.0;
+                    double travel = track.ActualWidth - thumbW;
+                    double ptForwardX = (thumbW * 0.5) + (200.0 / 302.0) * travel;
+                    double ptBackwardX = (thumbW * 0.5) + (60.0 / 302.0) * travel;
+                    var ptForward = new Point(ptForwardX, track.ActualHeight * 0.5);
+                    var ptBackward = new Point(ptBackwardX, track.ActualHeight * 0.5);
+
+                    // Repeated same-frame calls WITHOUT layout pass must be 100% idempotent (no 2x delta jump)
+                    for (int i = 0; i < 3; i++)
+                    {
+                        slider.Value = FluidBehaviors.ComputeValueFromTrackPoint(slider, track, ptForward);
+                        Assert.InRange(slider.Value, 199.95, 200.05);
+                    }
+
+                    for (int i = 0; i < 3; i++)
+                    {
+                        slider.Value = FluidBehaviors.ComputeValueFromTrackPoint(slider, track, ptBackward);
+                        Assert.InRange(slider.Value, 59.95, 60.05);
+                    }
+
+                    // Edge clamping
+                    Assert.Equal(0.0, FluidBehaviors.ComputeValueFromTrackPoint(slider, track, new Point(-50, 0)));
+                    Assert.Equal(302.0, FluidBehaviors.ComputeValueFromTrackPoint(slider, track, new Point(track.ActualWidth + 50, 0)));
+
+                    // Direct click on track must NOT be swallowed by Slider's IsMoveToPoint handler
+                    var downArgs = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    {
+                        RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent,
+                        Source = slider
+                    };
+                    slider.RaiseEvent(downArgs);
+                    Assert.False(downArgs.Handled);
+                    Assert.True(previewDownReachedHost);
+                }
+                finally
+                {
+                    host.Close();
+                }
+            }
+        });
+    }
+
+    [Fact]
+    public void DirectScrub_AllFourPlaybackScrubbers_DisableMoveToPoint_AndRepeatButtonHitTest()
+    {
+        WpfStaTestRunner.Run(() =>
+        {
+            var prevMain = Application.Current.MainWindow;
+            MainWindow? main = null;
+            MiniPlayerWindow? mini = null;
+
+            try
+            {
+                main = new MainWindow
+                {
+                    ShowInTaskbar = false,
+                    Left = -20000,
+                    Top = -20000,
+                    Width = 1280,
+                    Height = 800
+                };
+                Application.Current.MainWindow = main;
+                main.Show();
+                main.UpdateLayout();
+
+                var fsView = Assert.IsType<FullScreenPlayerView>(main.FindName("FullScreenStageOverlay"));
+                fsView.Visibility = Visibility.Visible;
+                fsView.UpdateLayout();
+
+                var vm = Assert.IsType<MainViewModel>(main.DataContext);
+                mini = new MiniPlayerWindow(vm)
+                {
+                    ShowInTaskbar = false,
+                    Left = -20000,
+                    Top = -20000
+                };
+                mini.Show();
+                mini.UpdateLayout();
+
+                var dockScrubber = Assert.IsType<Slider>(main.FindName("DockScrubber"));
+                var fsScrubber = Assert.IsType<Slider>(fsView.FindName("FullScreenScrubber"));
+                var compactScrubber = Assert.IsType<Slider>(mini.FindName("CompactScrubber"));
+                var albumScrubber = Assert.IsType<Slider>(mini.FindName("AlbumScrubber"));
+
+                foreach (var (name, scrubber) in new[]
+                {
+                    ("DockScrubber", dockScrubber),
+                    ("FullScreenScrubber", fsScrubber),
+                    ("CompactScrubber", compactScrubber),
+                    ("AlbumScrubber", albumScrubber)
+                })
+                {
+                    scrubber.ApplyTemplate();
+                    scrubber.UpdateLayout();
+
+                    Assert.True(FluidBehaviors.GetEnableDirectScrub(scrubber), $"{name} EnableDirectScrub should be true");
+                    Assert.False(scrubber.IsMoveToPointEnabled, $"{name} IsMoveToPointEnabled should be false");
+
+                    var track = Assert.IsType<Track>(scrubber.Template.FindName("PART_Track", scrubber));
+                    Assert.False(track.DecreaseRepeatButton?.IsHitTestVisible ?? true, $"{name} DecreaseRepeatButton should have IsHitTestVisible=false");
+                    Assert.False(track.IncreaseRepeatButton?.IsHitTestVisible ?? true, $"{name} IncreaseRepeatButton should have IsHitTestVisible=false");
+                    Assert.True(track.Thumb?.IsHitTestVisible ?? false, $"{name} Thumb should remain hit-testable");
+                }
+            }
+            finally
+            {
+                mini?.Close();
+                main?.Close();
+                Application.Current.MainWindow = prevMain;
             }
         });
     }

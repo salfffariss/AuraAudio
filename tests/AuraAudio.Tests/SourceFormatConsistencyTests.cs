@@ -23,19 +23,24 @@ namespace AuraAudio.Tests;
 /// and consistent number formatting) across MetadataReader, Info Sheet, Library/SQLite,
 /// AudioDecoderFactory, SignalPathAuditor, and NyquistSpectrumAnalyzer.
 /// </summary>
+[Collection("WpfSta")]
 public class SourceFormatConsistencyTests : IDisposable
 {
     private readonly string _tempDir;
+    private readonly string _prevLang;
     private static readonly Lazy<bool> HasFfmpeg = new(CheckFfmpegAvailable);
 
     public SourceFormatConsistencyTests()
     {
+        _prevLang = AuraAudio.UI.Helpers.LocalizationManager.CurrentLanguage;
+        AuraAudio.UI.Helpers.LocalizationManager.SetLanguage("en");
         _tempDir = Path.Combine(Path.GetTempPath(), "AuraAudio_FormatConsistency_" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(_tempDir);
     }
 
     public void Dispose()
     {
+        AuraAudio.UI.Helpers.LocalizationManager.SetLanguage(_prevLang);
         try
         {
             if (Directory.Exists(_tempDir))
@@ -63,7 +68,11 @@ public class SourceFormatConsistencyTests : IDisposable
     {
         Skip.IfNot(HasFfmpeg.Value, "ffmpeg is not installed on PATH; skipping generated ALAC consistency test.");
 
-        string sampleFmt = bitsPerSample >= 24 ? "s32p" : "s16p";
+        string prevLang = AuraAudio.UI.Helpers.LocalizationManager.CurrentLanguage;
+        AuraAudio.UI.Helpers.LocalizationManager.SetLanguage("en");
+        try
+        {
+            string sampleFmt = bitsPerSample >= 24 ? "s32p" : "s16p";
         string filePath = Path.Combine(_tempDir, $"alac_{bitsPerSample}b_{sampleRateHz}hz_{channels}ch_{(forceIsoSampleSize16 ? "iso16" : "std")}.m4a");
         RunFfmpeg($"-y -hide_banner -loglevel error -f lavfi -i \"anoisesrc=d=2:c=pink:r={sampleRateHz}:a=0.25\" -ac {channels} -c:a alac -sample_fmt {sampleFmt} \"{filePath}\"");
 
@@ -144,6 +153,11 @@ public class SourceFormatConsistencyTests : IDisposable
 
         var hiResAlbums = db.GetHiResAlbums();
         Assert.Equal(expectedHiRes ? 1 : 0, hiResAlbums.Count);
+        }
+        finally
+        {
+            AuraAudio.UI.Helpers.LocalizationManager.SetLanguage(prevLang);
+        }
     }
 
     [SkippableFact]
@@ -336,8 +350,10 @@ public class SourceFormatConsistencyTests : IDisposable
     public void NumberFormatting_IsIdenticalAcrossLocalesInInfoSheetSignalChainAndBadges(string cultureName)
     {
         CultureInfo original = Thread.CurrentThread.CurrentCulture;
+        string prevLang = AuraAudio.UI.Helpers.LocalizationManager.CurrentLanguage;
         try
         {
+            AuraAudio.UI.Helpers.LocalizationManager.SetLanguage("en");
             Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
 
             var spec = new AudioStreamSpec(AudioCodec.ALAC, 48_000, BitDepth.Bit24, 2, 2_004);
@@ -367,6 +383,7 @@ public class SourceFormatConsistencyTests : IDisposable
         finally
         {
             Thread.CurrentThread.CurrentCulture = original;
+            AuraAudio.UI.Helpers.LocalizationManager.SetLanguage(prevLang);
         }
     }
 

@@ -1848,6 +1848,12 @@ public sealed class SyncedLyricsViewport : Grid, SpringAnimator.IFrameTicker
 
         double stepPx = _isFullScreenMode ? 96.0 : 64.0;
         double deltaPx = -(e.Delta / 120.0) * stepPx;
+        if ((deltaPx < 0.0 && (_scrollVelocity > 0.0 || _targetScrollY > _scrollY)) ||
+            (deltaPx > 0.0 && (_scrollVelocity < 0.0 || _targetScrollY < _scrollY)))
+        {
+            _scrollVelocity = 0.0;
+            _targetScrollY = _scrollY;
+        }
         _targetScrollY = ClampScrollOffset(_targetScrollY + deltaPx);
         _activeScrollResponse = ScrollResponseWheel;
 

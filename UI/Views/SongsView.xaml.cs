@@ -58,7 +58,20 @@ public partial class SongsView : UserControl
 
     private void SongsDataGrid_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter && SongsDataGrid.SelectedItem is Track track && DataContext is MainViewModel vm)
+        if ((e.Key == Key.Apps || (e.Key == Key.F10 && Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))) &&
+            FindAncestor<DataGridRow>(Keyboard.FocusedElement as DependencyObject) is DataGridRow focusedRow)
+        {
+            if (AuraAudio.UI.Helpers.FluidBehaviors.OpenRowContextMenu(focusedRow))
+            {
+                e.Handled = true;
+            }
+            return;
+        }
+
+        if ((e.Key == Key.Enter || (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.None)) &&
+            !AuraAudio.UI.Helpers.FluidBehaviors.IsInsideButton(Keyboard.FocusedElement as DependencyObject) &&
+            SongsDataGrid.SelectedItem is Track track &&
+            DataContext is MainViewModel vm)
         {
             vm.PlaySelectedTrackCommand.Execute(track);
             e.Handled = true;

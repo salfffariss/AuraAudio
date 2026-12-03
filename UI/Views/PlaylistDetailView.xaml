@@ -24,8 +24,16 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- 270x270 Hero Cover Art (CornerRadius=14px via ImageBrush, Zero DropShadowEffect) -->
+                    <!-- 270x270 Hero Cover Art (2x2 mosaic when 4 distinct artworks exist; single cover or fallback otherwise) -->
                     <Grid Grid.Column="0" Width="270" Height="270">
+                        <Grid.OpacityMask>
+                            <VisualBrush>
+                                <VisualBrush.Visual>
+                                    <Border Width="270" Height="270" CornerRadius="14" Background="{StaticResource Brush.Neutral.00}" />
+                                </VisualBrush.Visual>
+                            </VisualBrush>
+                        </Grid.OpacityMask>
+
                         <Border CornerRadius="{StaticResource Radius.HeroArt}"
                                 Background="{StaticResource Brush.Surface}">
                             <Path Width="56" Height="46" Stretch="Uniform"
@@ -34,13 +42,25 @@
                                   StrokeThickness="1.4"
                                   Data="M2,5 L26,5 M2,15 L26,15 M2,25 L16,25" />
                         </Border>
-                        <Border CornerRadius="{StaticResource Radius.HeroArt}"
-                                RenderOptions.BitmapScalingMode="HighQuality">
-                            <Border.Background>
-                                <ImageBrush Stretch="UniformToFill"
-                                            ImageSource="{Binding SelectedPlaylistCoverKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Large}" />
-                            </Border.Background>
-                        </Border>
+
+                        <!-- Single cover fallback when < 4 distinct covers -->
+                        <Image Source="{Binding SelectedPlaylistCoverKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Large}"
+                               Stretch="UniformToFill"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               Visibility="{Binding HasSelectedPlaylistMosaic, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverse}" />
+
+                        <!-- 2x2 Mosaic when 4 distinct covers exist -->
+                        <UniformGrid Columns="2" Rows="2"
+                                     Visibility="{Binding HasSelectedPlaylistMosaic, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Image Source="{Binding SelectedPlaylistMosaicKey0, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}"
+                                   Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <Image Source="{Binding SelectedPlaylistMosaicKey1, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}"
+                                   Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <Image Source="{Binding SelectedPlaylistMosaicKey2, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}"
+                                   Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <Image Source="{Binding SelectedPlaylistMosaicKey3, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}"
+                                   Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                        </UniformGrid>
                     </Grid>
 
                     <!-- Right Metadata & Primary Action Cluster (Bottom-Anchored) -->
@@ -70,36 +90,69 @@
                                     Click="CancelRename_Click" />
                         </StackPanel>
 
-                        <TextBlock Text="{Binding SelectedPlaylistSummaryText}"
-                                   Style="{StaticResource Text.Callout}"
-                                   Foreground="{StaticResource Brush.Text.Tertiary}"
-                                   Margin="0,6,0,20" />
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,20">
+                            <TextBlock Text="{Binding SelectedPlaylistSummaryText}"
+                                       Style="{StaticResource Text.Callout}"
+                                       Foreground="{StaticResource Brush.Text.Secondary}" />
+                            <TextBlock Text="  •  "
+                                       Style="{StaticResource Text.Callout}"
+                                       Foreground="{StaticResource Brush.Text.Tertiary}"
+                                       Visibility="{Binding SelectedPlaylistCreatedLabel, Converter={StaticResource NullToVisibilityConverter}}" />
+                            <TextBlock Text="{Binding SelectedPlaylistCreatedLabel}"
+                                       Style="{StaticResource Text.Callout}"
+                                       Foreground="{StaticResource Brush.Text.Tertiary}"
+                                       Visibility="{Binding SelectedPlaylistCreatedLabel, Converter={StaticResource NullToVisibilityConverter}}" />
+                        </StackPanel>
 
-                        <WrapPanel Orientation="Horizontal">
-                            <Button Style="{StaticResource Style.Button.Primary}"
-                                    Margin="0,0,8,8"
-                                    Content="Play"
-                                    Command="{Binding PlaySavedPlaylistCommand}"
-                                    CommandParameter="{Binding SelectedPlaylist}" />
-                            <Button Style="{StaticResource Style.Button.Secondary}"
-                                    Margin="0,0,8,8"
-                                    Content="Shuffle"
-                                    Command="{Binding ShuffleSavedPlaylistCommand}"
-                                    CommandParameter="{Binding SelectedPlaylist}" />
-                            <Button Style="{StaticResource Style.Button.Ghost}"
-                                    Margin="4,0,4,8"
-                                    Content="Rename"
-                                    Click="OpenInlineRename_Click" />
-                            <Button Style="{StaticResource Style.Button.Ghost}"
-                                    Margin="0,0,4,8"
-                                    Content="Export M3U"
-                                    Command="{Binding ExportSelectedPlaylistToM3uCommand}" />
-                            <Button Style="{StaticResource Style.Button.Ghost}"
-                                    Margin="0,0,0,8"
-                                    Content="Delete"
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource Style.Button.Primary}"
+                                        Margin="0,0,8,8"
+                                        Content="Play"
+                                        Command="{Binding PlaySavedPlaylistCommand}"
+                                        CommandParameter="{Binding SelectedPlaylist}" />
+                                <Button Style="{StaticResource Style.Button.Secondary}"
+                                        Margin="0,0,8,8"
+                                        Content="Shuffle"
+                                        Command="{Binding ShuffleSavedPlaylistCommand}"
+                                        CommandParameter="{Binding SelectedPlaylist}" />
+                                <Border Width="1"
+                                        Height="20"
+                                        Margin="4,0,8,8"
+                                        VerticalAlignment="Center"
+                                        Background="{StaticResource Brush.Border.Hairline}" />
+                                <Button Style="{StaticResource Style.Button.Ghost}"
+                                        Margin="0,0,4,8"
+                                        Content="Rename"
+                                        Click="OpenInlineRename_Click" />
+                                <Button Style="{StaticResource Style.Button.Ghost}"
+                                        Margin="0,0,8,8"
+                                        Content="{DynamicResource Str_Playlist_ExportM3u}"
+                                        Command="{Binding ExportSelectedPlaylistToM3uCommand}" />
+                            </WrapPanel>
+
+                            <Button Grid.Column="1"
+                                    AutomationProperties.AutomationId="Aura.PlaylistDetail.Delete"
+                                    Style="{StaticResource Style.Button.Ghost}"
+                                    Foreground="{StaticResource Brush.Text.Tertiary}"
+                                    Margin="16,0,0,8"
+                                    VerticalAlignment="Center"
                                     Command="{Binding DeleteSavedPlaylistCommand}"
-                                    CommandParameter="{Binding SelectedPlaylist}" />
-                        </WrapPanel>
+                                    CommandParameter="{Binding SelectedPlaylist}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Width="12" Height="13" Margin="0,0,6,0" Stretch="Uniform"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.3"
+                                          Data="M1.5,3 L10.5,3 M4.5,3 L4.5,1.5 L7.5,1.5 L7.5,3 M2.5,3 L3.2,11.5 L8.8,11.5 L9.5,3" />
+                                    <TextBlock Text="Delete" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
                     </StackPanel>
                 </Grid>
 
@@ -119,6 +172,7 @@
                     <ListBox x:Name="PlaylistTracksList"
                              Style="{StaticResource Style.ListBox.Inline}"
                              ItemsSource="{Binding SelectedPlaylistTracks}"
+                             helpers:FluidBehaviors.EnableAutoRowIndex="True"
                              AlternationCount="2"
                              PreviewKeyDown="PlaylistTracksList_PreviewKeyDown"
                              MouseDoubleClick="PlaylistTracksList_MouseDoubleClick"
@@ -243,7 +297,7 @@
                                         </controls:BouncyBarControl>
 
                                         <TextBlock x:Name="IdxTxt"
-                                                   Text="{Binding TrackNumber}"
+                                                   Text="{Binding (helpers:FluidBehaviors.DisplayRowIndex), RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
                                                    Style="{StaticResource Text.TabularMono}"
                                                    VerticalAlignment="Center">
                                             <TextBlock.Visibility>
@@ -260,7 +314,9 @@
                                                 Width="26" Height="26"
                                                 Visibility="Collapsed"
                                                 Command="{Binding DataContext.PlaySelectedPlaylistTrackCommand, ElementName=Root}"
-                                                CommandParameter="{Binding}">
+                                                CommandParameter="{Binding}"
+                                                AutomationProperties.Name="{DynamicResource Str_Hover_PlayTrack}"
+                                                ToolTip="{DynamicResource Str_Hover_PlayTrack}">
                                             <Path Width="10" Height="11" Margin="2,0,0,0" Stretch="Uniform"
                                                   Fill="{StaticResource Brush.Icon.Active}"
                                                   Data="M1,0.5 L10,5.5 L1,10.5 Z" />
@@ -331,6 +387,11 @@
                                         <Setter TargetName="HoverPlayBtn" Property="Visibility" Value="Visible" />
                                         <Setter TargetName="RemoveBtn" Property="Visibility" Value="Visible" />
                                     </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                        <Setter TargetName="IdxTxt" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="HoverPlayBtn" Property="Visibility" Value="Visible" />
+                                        <Setter TargetName="RemoveBtn" Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
                                     <DataTrigger Value="True">
                                         <DataTrigger.Binding>
                                             <MultiBinding Converter="{StaticResource StringEqualsMultiConverter}">
@@ -338,6 +399,8 @@
                                                 <Binding Path="DataContext.CurrentTrack.FilePath" ElementName="Root" />
                                             </MultiBinding>
                                         </DataTrigger.Binding>
+                                        <Setter TargetName="IdxTxt" Property="Foreground" Value="{StaticResource Brush.Text.Peak}" />
+                                        <Setter TargetName="IdxTxt" Property="FontWeight" Value="SemiBold" />
                                         <Setter TargetName="TitleTxt" Property="Foreground" Value="{StaticResource Brush.Text.Peak}" />
                                         <Setter TargetName="TitleTxt" Property="FontWeight" Value="Bold" />
                                     </DataTrigger>

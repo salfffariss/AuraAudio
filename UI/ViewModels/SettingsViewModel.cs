@@ -187,7 +187,7 @@ public class SettingsViewModel : ViewModelBase
             }
             string ver = !string.IsNullOrWhiteSpace(infoVer)
                 ? infoVer
-                : (asm.GetName().Version?.ToString(3) ?? "2.1.1");
+                : (asm.GetName().Version?.ToString(3) ?? "2.1.2");
             return $"AuraAudio v{ver} (.NET 9 / WPF Pure Monochrome)";
         }
     }
@@ -382,7 +382,8 @@ public class SettingsViewModel : ViewModelBase
             int albums = _db.GetAlbums().Count;
             int artists = _db.GetArtists().Count;
             string dev = _controller.CurrentDevice?.Name ?? "Default Render Endpoint";
-            EngineStatsSummary = $"{tracks:N0} tracks · {albums:N0} albums · {artists:N0} artists · {_controller.DriverType} ({_controller.LatencyMs} ms) · {dev}";
+            var culture = LocalizationManager.ActiveCulture;
+            EngineStatsSummary = string.Create(culture, $"{tracks:N0} tracks · {albums:N0} albums · {artists:N0} artists · {_controller.DriverType} ({_controller.LatencyMs} ms) · {dev}");
         }
         catch
         {
@@ -421,9 +422,10 @@ public class SettingsViewModel : ViewModelBase
 
             var result = await Task.Run(() => scanner.ScanDirectoriesAsync(folderList, progress, ct), ct);
             ScanProgressPercent = 100;
+            var culture = LocalizationManager.ActiveCulture;
             ScanStatusText = result.Removed > 0
-                ? $"Scan complete: {result.Added} indexed, {result.Skipped} unchanged, {result.Removed} removed ({result.Elapsed.TotalSeconds:F1}s)."
-                : $"Scan complete: {result.Added} indexed, {result.Skipped} unchanged ({result.Elapsed.TotalSeconds:F1}s).";
+                ? string.Create(culture, $"Scan complete: {result.Added} indexed, {result.Skipped} unchanged, {result.Removed} removed ({result.Elapsed.TotalSeconds:F1}s).")
+                : string.Create(culture, $"Scan complete: {result.Added} indexed, {result.Skipped} unchanged ({result.Elapsed.TotalSeconds:F1}s).");
             RefreshEngineStats();
             _onLibraryMutated?.Invoke();
         }

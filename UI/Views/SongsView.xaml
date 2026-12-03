@@ -66,7 +66,7 @@
                                     <ContentPresenter VerticalAlignment="Center" />
                                     <TextBlock x:Name="SortGlyph"
                                                Margin="5,0,0,0"
-                                               FontSize="9"
+                                               FontSize="10"
                                                VerticalAlignment="Center"
                                                Foreground="{StaticResource Brush.Text.Peak}"
                                                Visibility="Collapsed" />
@@ -87,11 +87,13 @@
                                 <Setter TargetName="SortGlyph" Property="Text" Value="▲" />
                                 <Setter TargetName="SortGlyph" Property="Visibility" Value="Visible" />
                                 <Setter Property="Foreground" Value="{StaticResource Brush.Text.Peak}" />
+                                <Setter TargetName="HdrBd" Property="Background" Value="{StaticResource Brush.Elevated}" />
                             </Trigger>
                             <Trigger Property="SortDirection" Value="Descending">
                                 <Setter TargetName="SortGlyph" Property="Text" Value="▼" />
                                 <Setter TargetName="SortGlyph" Property="Visibility" Value="Visible" />
                                 <Setter Property="Foreground" Value="{StaticResource Brush.Text.Peak}" />
+                                <Setter TargetName="HdrBd" Property="Background" Value="{StaticResource Brush.Elevated}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -105,7 +107,7 @@
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Padding" Value="8,0" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
@@ -434,6 +436,7 @@
                   CellStyle="{StaticResource Style.Songs.Cell}"
                   RowStyle="{StaticResource Style.Songs.Row}"
                   DropLocationIndicatorStyle="{x:Null}"
+                  helpers:FluidBehaviors.EnableAutoRowIndex="True"
                   Padding="0,0,0,104"
                   MouseDoubleClick="SongsDataGrid_MouseDoubleClick"
                   PreviewKeyDown="SongsDataGrid_PreviewKeyDown"
@@ -456,8 +459,8 @@
             </DataGrid.Resources>
 
             <DataGrid.Columns>
-                <!-- Col 0: # / Hover Play / Active BouncyBar -->
-                <DataGridTemplateColumn Header="#" Width="48" CanUserReorder="False" CanUserResize="False" CanUserSort="False">
+                <!-- Col 0: # (Dynamic list order) / Hover or Focus Play / Active BouncyBar -->
+                <DataGridTemplateColumn Header="#" Width="44" CanUserReorder="False" CanUserResize="False" CanUserSort="False">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Width="28" Height="28">
@@ -479,9 +482,9 @@
                                     </controls:BouncyBarControl.Visibility>
                                 </controls:BouncyBarControl>
 
-                                <!-- Track Number (hidden when playing or row hovered) -->
+                                <!-- List Row Index (updates on sort and filter; hidden when playing, hovered, or row keyboard-focused) -->
                                 <TextBlock x:Name="TrackNumText"
-                                           Text="{Binding TrackNumber}"
+                                           Text="{Binding (helpers:FluidBehaviors.DisplayRowIndex), RelativeSource={RelativeSource AncestorType=DataGridRow}}"
                                            Style="{StaticResource Text.TabularMono}"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center">
@@ -494,21 +497,36 @@
                                     </TextBlock.Visibility>
                                 </TextBlock>
 
-                                <!-- Hover Play Glyph -->
+                                <!-- Hover / Keyboard Focus Play Glyph -->
                                 <Button x:Name="HoverPlayBtn"
                                         Style="{StaticResource Style.Button.Icon}"
                                         Width="26" Height="26"
                                         Visibility="Collapsed"
                                         Command="{Binding DataContext.PlaySelectedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                         CommandParameter="{Binding}"
-                                        ToolTip="Play">
+                                        AutomationProperties.Name="{DynamicResource Str_Hover_PlayTrack}"
+                                        ToolTip="{DynamicResource Str_Hover_PlayTrack}">
                                     <Path Width="10" Height="11" Margin="2,0,0,0" Stretch="Uniform"
                                           Fill="{StaticResource Brush.Icon.Active}"
                                           Data="M1,0.5 L10,5.5 L1,10.5 Z" />
                                 </Button>
                             </Grid>
                             <DataTemplate.Triggers>
+                                <DataTrigger Value="True">
+                                    <DataTrigger.Binding>
+                                        <MultiBinding Converter="{StaticResource StringEqualsMultiConverter}">
+                                            <Binding Path="FilePath" />
+                                            <Binding Path="DataContext.CurrentTrack.FilePath" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                        </MultiBinding>
+                                    </DataTrigger.Binding>
+                                    <Setter TargetName="TrackNumText" Property="Foreground" Value="{StaticResource Brush.Text.Peak}" />
+                                    <Setter TargetName="TrackNumText" Property="FontWeight" Value="SemiBold" />
+                                </DataTrigger>
                                 <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                                    <Setter TargetName="TrackNumText" Property="Visibility" Value="Collapsed" />
+                                    <Setter TargetName="HoverPlayBtn" Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
                                     <Setter TargetName="TrackNumText" Property="Visibility" Value="Collapsed" />
                                     <Setter TargetName="HoverPlayBtn" Property="Visibility" Value="Visible" />
                                 </DataTrigger>
@@ -517,8 +535,8 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
-                <!-- Col 1: 32x32 Art + Title + Hover More -->
-                <DataGridTemplateColumn Header="TITLE" Width="2*" MinWidth="220" SortMemberPath="Title">
+                <!-- Col 1: 32x32 Art + Title + Hover/Focus More -->
+                <DataGridTemplateColumn Header="TITLE" Width="2*" MinWidth="170" SortMemberPath="Title">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Grid>
@@ -554,7 +572,8 @@
                                         Width="26" Height="26"
                                         Visibility="Collapsed"
                                         Click="RowMoreButton_Click"
-                                        ToolTip="More Options">
+                                        AutomationProperties.Name="{DynamicResource Str_Hover_MoreOptions}"
+                                        ToolTip="{DynamicResource Str_Hover_MoreOptions}">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <Ellipse Width="3" Height="3" Fill="{StaticResource Brush.Icon.Default}" Margin="1,0" />
                                         <Ellipse Width="3" Height="3" Fill="{StaticResource Brush.Icon.Default}" Margin="1,0" />
@@ -564,6 +583,9 @@
                             </Grid>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                                    <Setter TargetName="RowMoreBtn" Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
                                     <Setter TargetName="RowMoreBtn" Property="Visibility" Value="Visible" />
                                 </DataTrigger>
                                 <DataTrigger Value="True">
@@ -582,7 +604,7 @@
                 </DataGridTemplateColumn>
 
                 <!-- Col 2: Artist Link -->
-                <DataGridTemplateColumn x:Name="ColArtist" Header="ARTIST" Width="1.1*" MinWidth="120" SortMemberPath="Artist">
+                <DataGridTemplateColumn x:Name="ColArtist" Header="ARTIST" Width="1.1*" MinWidth="96" SortMemberPath="Artist">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Button Style="{StaticResource Style.RowMetaLink}"
@@ -594,7 +616,7 @@
                 </DataGridTemplateColumn>
 
                 <!-- Col 3: Album Link -->
-                <DataGridTemplateColumn x:Name="ColAlbum" Header="ALBUM" Width="1.2*" MinWidth="120" SortMemberPath="Album">
+                <DataGridTemplateColumn x:Name="ColAlbum" Header="ALBUM" Width="1.2*" MinWidth="96" SortMemberPath="Album">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Button Style="{StaticResource Style.RowMetaLink}"
@@ -614,8 +636,8 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
 
-                <!-- Col 5: Pure-Monochrome Format Badge -->
-                <DataGridTemplateColumn x:Name="ColFormat" Header="FORMAT" Width="140" SortMemberPath="StreamSpec.SampleRateHz">
+                <!-- Col 5: Pure-Monochrome Format Badge (never truncates at minimum window width) -->
+                <DataGridTemplateColumn x:Name="ColFormat" Header="FORMAT" Width="Auto" MinWidth="156" SortMemberPath="StreamSpec.SampleRateHz">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Border x:Name="FormatPill"
@@ -627,6 +649,8 @@
                                            Text="{Binding StreamSpec.FormattedBadge}"
                                            Style="{StaticResource Text.TabularMono}"
                                            FontSize="10"
+                                           TextTrimming="None"
+                                           TextWrapping="NoWrap"
                                            Foreground="{StaticResource Brush.Text.Secondary}" />
                             </Border>
                             <DataTemplate.Triggers>
@@ -651,7 +675,7 @@
                 </DataGridTextColumn>
 
                 <!-- Col 7: Time -->
-                <DataGridTemplateColumn x:Name="ColTime" Header="TIME" Width="70" SortMemberPath="Duration">
+                <DataGridTemplateColumn x:Name="ColTime" Header="TIME" Width="62" MinWidth="62" SortMemberPath="Duration">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding FormattedDuration}"

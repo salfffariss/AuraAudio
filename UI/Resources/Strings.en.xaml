@@ -128,6 +128,7 @@
     <sys:String x:Key="Str_Artist_BackToArtists">Back to Artists</sys:String>
     <sys:String x:Key="Str_Artist_RelatedAlbums">Related Albums</sys:String>
     <sys:String x:Key="Str_Artist_CompleteDiscography">Complete Discography by Album</sys:String>
+    <sys:String x:Key="Str_Artist_OpenArtistPage">Open Artist Page</sys:String>
 
     <!-- Inspector View -->
     <sys:String x:Key="Str_Inspect_Title">Audio Authenticity &amp; Specification</sys:String>
@@ -186,7 +187,9 @@
     <sys:String x:Key="Str_Playlist_PlayPlaylist">Play Playlist</sys:String>
     <sys:String x:Key="Str_Playlist_ShufflePlaylist">Shuffle Playlist</sys:String>
     <sys:String x:Key="Str_Playlist_Rename">Rename</sys:String>
+    <sys:String x:Key="Str_Playlist_ExportM3u">Export M3U</sys:String>
     <sys:String x:Key="Str_Playlist_Delete">Delete</sys:String>
+    <sys:String x:Key="Str_Playlist_CreatedPrefix">Created</sys:String>
     <sys:String x:Key="Str_Playlist_EmptyNotice">No playlists saved yet. Enter a name above to create one.</sys:String>
     <sys:String x:Key="Str_Playlist_EmptySelectTitle">Select a playlist</sys:String>
     <sys:String x:Key="Str_Playlist_EmptySelectDesc">Choose a playlist on the left or create a new one to view its tracks.</sys:String>
@@ -334,6 +337,7 @@
     <sys:String x:Key="Str_A11y_ToggleLyricsSplit">Toggle Lyrics Split View (Ctrl+Shift+L)</sys:String>
     <sys:String x:Key="Str_A11y_NoLyricsSplitTip">No lyrics available for this track. Import in Get Info or Lyrics pane.</sys:String>
     <sys:String x:Key="Str_A11y_SwitchToAlbumView">Switch to Album View</sys:String>
+    <sys:String x:Key="Str_A11y_SwitchToCompactView">Switch to Compact View</sys:String>
     <sys:String x:Key="Str_A11y_ToggleMiniViewMode">Toggle Compact or Album View</sys:String>
     <sys:String x:Key="Str_A11y_ReturnToMainTip">Return to Full Window (Esc)</sys:String>
     <sys:String x:Key="Str_A11y_ToggleLyricsTray">Toggle Lyrics Tray</sys:String>
@@ -347,6 +351,7 @@
 
     <!-- Inspector & Info Sheet Headings (Title/Sentence Case Preserving Technical Acronyms) -->
     <sys:String x:Key="Str_Inspect_SpectrumHeading">Nyquist FFT Spectrum (dBFS vs kHz)</sys:String>
+    <sys:String x:Key="Str_Inspect_LegendCdShort">CD 22.05k</sys:String>
     <sys:String x:Key="Str_Inspect_CardContainer">Container &amp; Codec</sys:String>
     <sys:String x:Key="Str_Inspect_CardBandwidth">Frequency Bandwidth</sys:String>
     <sys:String x:Key="Str_Inspect_CardBitDepth">Bit Depth &amp; LSB Entropy</sys:String>
@@ -356,6 +361,8 @@
     <sys:String x:Key="Str_Inspect_MetricLsbActivity">LSB Activity</sys:String>
     <sys:String x:Key="Str_Inspect_MetricLsbEntropy">LSB Entropy</sys:String>
     <sys:String x:Key="Str_Inspect_MetricSampledAt">Sampled At</sys:String>
+    <sys:String x:Key="Str_Info_GroupCredits">Track &amp; Credits</sys:String>
+    <sys:String x:Key="Str_Info_GroupFile">File &amp; Location</sys:String>
     <sys:String x:Key="Str_Info_FileSpecsHeading">File Format Specifications</sys:String>
     <sys:String x:Key="Str_Info_SignalChainHeading">Active Bit-Perfect Signal Chain</sys:String>
 </ResourceDictionary>

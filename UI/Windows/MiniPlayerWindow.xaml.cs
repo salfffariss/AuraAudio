@@ -253,9 +253,9 @@ public partial class MiniPlayerWindow : Window
 
     private void MiniScrubber_DragCompleted(object sender, DragCompletedEventArgs e)
     {
-        _isDraggingScrubber = false;
-        if (sender is Slider slider)
+        if (_isDraggingScrubber && sender is Slider slider)
         {
+            _isDraggingScrubber = false;
             _viewModel.OnSliderDragCompleted(slider.Value);
         }
     }

@@ -247,7 +247,7 @@ public static class FluidBehaviors
 
         if ((bool)e.NewValue)
         {
-            slider.IsMoveToPointEnabled = true;
+            slider.IsMoveToPointEnabled = false;
             slider.PreviewMouseLeftButtonDown += Scrub_OnMouseDown;
             slider.PreviewMouseMove += Scrub_OnMouseMove;
             slider.PreviewMouseLeftButtonUp += Scrub_OnMouseUp;
@@ -390,16 +390,53 @@ public static class FluidBehaviors
 
     private static void UpdateSliderValueFromPointer(Slider slider, MouseEventArgs e)
     {
-        if (slider.Template?.FindName("PART_Track", slider) is Track track && track.ActualWidth > 0)
+        if (slider.Template?.FindName("PART_Track", slider) is Track track &&
+            (track.Orientation == Orientation.Vertical ? track.ActualHeight : track.ActualWidth) > 0)
         {
-            double val = track.ValueFromPoint(e.GetPosition(track));
-            slider.Value = Math.Clamp(val, slider.Minimum, slider.Maximum);
+            slider.Value = ComputeValueFromTrackPoint(slider, track, e.GetPosition(track));
         }
         else if (slider.ActualWidth > 0)
         {
             double ratio = Math.Clamp(e.GetPosition(slider).X / slider.ActualWidth, 0.0, 1.0);
-            slider.Value = slider.Minimum + ratio * (slider.Maximum - slider.Minimum);
+            if (slider.IsDirectionReversed) ratio = 1.0 - ratio;
+            slider.Value = Math.Clamp(
+                slider.Minimum + ratio * (slider.Maximum - slider.Minimum),
+                slider.Minimum,
+                slider.Maximum);
         }
+    }
+
+    internal static double ComputeValueFromTrackPoint(Slider slider, Track track, Point pt)
+    {
+        double min = slider.Minimum;
+        double max = slider.Maximum;
+        if (max <= min) return min;
+
+        double ratio;
+        if (track.Orientation == Orientation.Vertical)
+        {
+            double trackHeight = track.ActualHeight;
+            if (trackHeight <= 0) return slider.Value;
+            double thumbHeight = track.Thumb?.ActualHeight ?? 0.0;
+            double travel = trackHeight - thumbHeight;
+            ratio = travel > 0.0
+                ? Math.Clamp((pt.Y - (thumbHeight * 0.5)) / travel, 0.0, 1.0)
+                : Math.Clamp(pt.Y / trackHeight, 0.0, 1.0);
+            ratio = track.IsDirectionReversed ? ratio : (1.0 - ratio);
+        }
+        else
+        {
+            double trackWidth = track.ActualWidth;
+            if (trackWidth <= 0) return slider.Value;
+            double thumbWidth = track.Thumb?.ActualWidth ?? 0.0;
+            double travel = trackWidth - thumbWidth;
+            ratio = travel > 0.0
+                ? Math.Clamp((pt.X - (thumbWidth * 0.5)) / travel, 0.0, 1.0)
+                : Math.Clamp(pt.X / trackWidth, 0.0, 1.0);
+            if (track.IsDirectionReversed) ratio = 1.0 - ratio;
+        }
+
+        return Math.Clamp(min + ratio * (max - min), min, max);
     }
 
     private static bool IsInsideThumb(DependencyObject? source) =>
@@ -632,5 +669,259 @@ public static class FluidBehaviors
             SpringAnimator.ReducedMotionChanged -= handler;
             target.ClearValue(handlerProp);
         }
+    }
+
+    public static readonly DependencyProperty DisplayRowIndexProperty =
+        DependencyProperty.RegisterAttached(
+            "DisplayRowIndex",
+            typeof(string),
+            typeof(FluidBehaviors),
+            new PropertyMetadata(string.Empty));
+
+    public static string GetDisplayRowIndex(DependencyObject obj) => (string)obj.GetValue(DisplayRowIndexProperty);
+    public static void SetDisplayRowIndex(DependencyObject obj, string value) => obj.SetValue(DisplayRowIndexProperty, value);
+
+    public static readonly DependencyProperty EnableAutoRowIndexProperty =
+        DependencyProperty.RegisterAttached(
+            "EnableAutoRowIndex",
+            typeof(bool),
+            typeof(FluidBehaviors),
+            new PropertyMetadata(false, OnEnableAutoRowIndexChanged));
+
+    public static bool GetEnableAutoRowIndex(DependencyObject obj) => (bool)obj.GetValue(EnableAutoRowIndexProperty);
+    public static void SetEnableAutoRowIndex(DependencyObject obj, bool value) => obj.SetValue(EnableAutoRowIndexProperty, value);
+
+    private static readonly DependencyProperty RowIndexRefreshActionProperty =
+        DependencyProperty.RegisterAttached(
+            "RowIndexRefreshAction",
+            typeof(Action),
+            typeof(FluidBehaviors),
+            new PropertyMetadata(null));
+
+    private static readonly DependencyProperty RowIndexItemsChangedHandlerProperty =
+        DependencyProperty.RegisterAttached(
+            "RowIndexItemsChangedHandler",
+            typeof(ItemsChangedEventHandler),
+            typeof(FluidBehaviors),
+            new PropertyMetadata(null));
+
+    private static readonly DependencyProperty RowIndexStatusChangedHandlerProperty =
+        DependencyProperty.RegisterAttached(
+            "RowIndexStatusChangedHandler",
+            typeof(EventHandler),
+            typeof(FluidBehaviors),
+            new PropertyMetadata(null));
+
+    private static void OnEnableAutoRowIndexChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not ItemsControl itemsControl) return;
+
+        itemsControl.Loaded -= AutoRowIndex_OnLoaded;
+        itemsControl.Unloaded -= AutoRowIndex_OnUnloaded;
+        DetachGeneratorHandlers(itemsControl);
+        if (itemsControl is DataGrid dg)
+        {
+            dg.LoadingRow -= AutoRowIndex_OnLoadingRow;
+            dg.Sorting -= AutoRowIndex_OnSorting;
+        }
+        DetachRowIndexRefresh(itemsControl);
+
+        if ((bool)e.NewValue)
+        {
+            itemsControl.Loaded += AutoRowIndex_OnLoaded;
+            itemsControl.Unloaded += AutoRowIndex_OnUnloaded;
+            AttachGeneratorHandlers(itemsControl);
+            if (itemsControl is DataGrid grid)
+            {
+                grid.LoadingRow += AutoRowIndex_OnLoadingRow;
+                grid.Sorting += AutoRowIndex_OnSorting;
+            }
+            AttachRowIndexLanguageHandler(itemsControl);
+            RefreshContainerRowIndices(itemsControl);
+        }
+    }
+
+    private static void AutoRowIndex_OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is ItemsControl ic)
+        {
+            AttachGeneratorHandlers(ic);
+            AttachRowIndexLanguageHandler(ic);
+            RefreshContainerRowIndices(ic);
+        }
+    }
+
+    private static void AutoRowIndex_OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is ItemsControl ic)
+        {
+            DetachGeneratorHandlers(ic);
+            DetachRowIndexRefresh(ic);
+        }
+    }
+
+    private static void AutoRowIndex_OnLoadingRow(object? sender, DataGridRowEventArgs e)
+    {
+        if (sender is ItemsControl ic)
+        {
+            int idx = ic.ItemContainerGenerator.IndexFromContainer(e.Row);
+            if (idx < 0) idx = e.Row.GetIndex();
+            SetDisplayRowIndex(e.Row, (idx + 1).ToString(LocalizationManager.ActiveCulture));
+        }
+    }
+
+    private static void AutoRowIndex_OnSorting(object sender, DataGridSortingEventArgs e)
+    {
+        if (sender is ItemsControl ic)
+        {
+            ic.Dispatcher.BeginInvoke(() => RefreshContainerRowIndices(ic), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+    }
+
+    private static void AttachGeneratorHandlers(ItemsControl ic)
+    {
+        if (ic.GetValue(RowIndexItemsChangedHandlerProperty) is null)
+        {
+            ItemsChangedEventHandler itemsChanged = (_, _) =>
+                ic.Dispatcher.BeginInvoke(() => RefreshContainerRowIndices(ic), System.Windows.Threading.DispatcherPriority.Loaded);
+            ic.SetValue(RowIndexItemsChangedHandlerProperty, itemsChanged);
+            ic.ItemContainerGenerator.ItemsChanged += itemsChanged;
+        }
+
+        if (ic.GetValue(RowIndexStatusChangedHandlerProperty) is null)
+        {
+            EventHandler statusChanged = (_, _) =>
+            {
+                if (ic.ItemContainerGenerator.Status == GeneratorStatus.ContainersGenerated)
+                {
+                    ic.Dispatcher.BeginInvoke(() => RefreshContainerRowIndices(ic), System.Windows.Threading.DispatcherPriority.Loaded);
+                }
+            };
+            ic.SetValue(RowIndexStatusChangedHandlerProperty, statusChanged);
+            ic.ItemContainerGenerator.StatusChanged += statusChanged;
+        }
+    }
+
+    private static void DetachGeneratorHandlers(ItemsControl ic)
+    {
+        if (ic.GetValue(RowIndexItemsChangedHandlerProperty) is ItemsChangedEventHandler itemsChanged)
+        {
+            ic.ItemContainerGenerator.ItemsChanged -= itemsChanged;
+            ic.ClearValue(RowIndexItemsChangedHandlerProperty);
+        }
+
+        if (ic.GetValue(RowIndexStatusChangedHandlerProperty) is EventHandler statusChanged)
+        {
+            ic.ItemContainerGenerator.StatusChanged -= statusChanged;
+            ic.ClearValue(RowIndexStatusChangedHandlerProperty);
+        }
+    }
+
+    private static void AttachRowIndexLanguageHandler(ItemsControl ic)
+    {
+        if (ic.GetValue(RowIndexRefreshActionProperty) is Action) return;
+
+        void OnLang()
+        {
+            if (ic.Dispatcher.CheckAccess())
+            {
+                RefreshContainerRowIndices(ic);
+            }
+            else
+            {
+                ic.Dispatcher.BeginInvoke(() => RefreshContainerRowIndices(ic));
+            }
+        }
+
+        ic.SetValue(RowIndexRefreshActionProperty, (Action)OnLang);
+        LocalizationManager.LanguageChanged += OnLang;
+    }
+
+    private static void DetachRowIndexRefresh(ItemsControl ic)
+    {
+        if (ic.GetValue(RowIndexRefreshActionProperty) is Action action)
+        {
+            LocalizationManager.LanguageChanged -= action;
+            ic.ClearValue(RowIndexRefreshActionProperty);
+        }
+    }
+
+    private static void RefreshByGenerator(ItemContainerGenerator generator)
+    {
+        for (int i = 0; i < generator.Items.Count; i++)
+        {
+            if (generator.ContainerFromIndex(i) is DependencyObject container)
+            {
+                SetDisplayRowIndex(container, (i + 1).ToString(LocalizationManager.ActiveCulture));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Updates <see cref="DisplayRowIndexProperty"/> (1-based) on every realized row container of an ItemsControl
+    /// so displayed "#" numbering reflects current sort and filter order.
+    /// </summary>
+    public static void RefreshContainerRowIndices(ItemsControl? itemsControl)
+    {
+        if (itemsControl == null) return;
+        RefreshByGenerator(itemsControl.ItemContainerGenerator);
+    }
+
+    /// <summary>
+    /// Returns true if the given event source lies inside a ButtonBase (e.g. inline Play or More button).
+    /// </summary>
+    public static bool IsInsideButton(DependencyObject? source)
+    {
+        DependencyObject? current = source;
+        while (current != null)
+        {
+            if (current is ButtonBase) return true;
+            current = GetParentObject(current);
+        }
+        return false;
+    }
+
+    private static DependencyObject? GetParentObject(DependencyObject child)
+    {
+        if (child is Visual || child is System.Windows.Media.Media3D.Visual3D)
+        {
+            return VisualTreeHelper.GetParent(child) ?? LogicalTreeHelper.GetParent(child);
+        }
+        return LogicalTreeHelper.GetParent(child);
+    }
+
+    /// <summary>
+    /// Opens a row's associated ContextMenu from keyboard shortcuts (Apps / Shift+F10) anchored cleanly to the row.
+    /// </summary>
+    public static bool OpenRowContextMenu(FrameworkElement? rowContainer, FrameworkElement? contextSource = null)
+    {
+        var menu = rowContainer?.ContextMenu ?? contextSource?.ContextMenu;
+        if (menu == null && rowContainer != null)
+        {
+            menu = FindDescendantContextMenu(rowContainer);
+        }
+        if (menu == null || rowContainer == null) return false;
+
+        menu.PlacementTarget = rowContainer;
+        menu.Placement = PlacementMode.Bottom;
+        menu.DataContext = rowContainer.DataContext;
+        menu.IsOpen = true;
+        return true;
+    }
+
+    private static ContextMenu? FindDescendantContextMenu(DependencyObject root)
+    {
+        int count = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is FrameworkElement fe && fe.ContextMenu != null)
+            {
+                return fe.ContextMenu;
+            }
+            var nested = FindDescendantContextMenu(child);
+            if (nested != null) return nested;
+        }
+        return null;
     }
 }

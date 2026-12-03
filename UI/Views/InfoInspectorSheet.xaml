@@ -132,10 +132,31 @@
                                    Style="{StaticResource Text.Callout}"
                                    Foreground="{StaticResource Brush.Text.Tertiary}"
                                    Margin="0,2,0,0" />
+                        <WrapPanel Orientation="Horizontal" Margin="0,5,0,0">
+                            <TextBlock Text="{Binding InfoTargetTrack.FormattedDuration}"
+                                       Style="{StaticResource Text.TabularMono}"
+                                       FontSize="11"
+                                       Foreground="{StaticResource Brush.Text.Secondary}" />
+                            <TextBlock Text="  •  "
+                                       Style="{StaticResource Text.Footnote}"
+                                       Foreground="{StaticResource Brush.Text.Tertiary}" />
+                            <TextBlock Text="{Binding InfoTargetTrack.StreamSpec.FormattedBadge}"
+                                       Style="{StaticResource Text.TabularMono}"
+                                       FontSize="11"
+                                       Foreground="{StaticResource Brush.Text.Secondary}" />
+                            <TextBlock Text="  •  "
+                                       Style="{StaticResource Text.Footnote}"
+                                       Foreground="{StaticResource Brush.Text.Tertiary}" />
+                            <TextBlock Text="{Binding InfoTargetDetails.YearText}"
+                                       Style="{StaticResource Text.TabularMono}"
+                                       FontSize="11"
+                                       Foreground="{StaticResource Brush.Text.Tertiary}" />
+                        </WrapPanel>
                     </StackPanel>
 
                     <!-- Close Sheet Button -->
-                    <Button Grid.Column="2"
+                    <Button x:Name="CloseSheetBtn"
+                            Grid.Column="2"
                             Style="{StaticResource Style.Button.Icon}"
                             VerticalAlignment="Top"
                             AutomationProperties.AutomationId="Aura.Info.Close"
@@ -164,85 +185,106 @@
                                       HorizontalScrollBarVisibility="Disabled"
                                       Padding="22,12,22,20">
                             <StackPanel>
-                                <Border Style="{StaticResource Style.InfoRowBorder}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Performer" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.Performers}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
-                                    </Grid>
-                                </Border>
-                                <Border Style="{StaticResource Style.InfoRowBorder}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Album Artist" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.AlbumArtist}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
-                                    </Grid>
-                                </Border>
-                                <Border Style="{StaticResource Style.InfoRowBorder}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Album" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.Album}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
-                                    </Grid>
-                                </Border>
-                                <Border Style="{StaticResource Style.InfoRowBorder}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Composer" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.Composer}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
-                                    </Grid>
-                                </Border>
-                                <Border Style="{StaticResource Style.InfoRowBorder}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Conductor" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.Conductor}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
-                                    </Grid>
-                                </Border>
-                                <Border Style="{StaticResource Style.InfoRowBorder}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Genre" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.Genre}" Style="{StaticResource Text.Body}" />
-                                    </Grid>
-                                </Border>
-                                <Border Style="{StaticResource Style.InfoRowBorder}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Year" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.YearText}" Style="{StaticResource Text.TabularMonoValue}" />
-                                    </Grid>
-                                </Border>
-                                <Border Style="{StaticResource Style.InfoRowBorder}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Track / Disc" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.TrackDiscText}" Style="{StaticResource Text.TabularMonoValue}" />
-                                    </Grid>
-                                </Border>
-                                <Border Style="{StaticResource Style.InfoRowBorder}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Copyright" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.Copyright}" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Primary}" TextWrapping="Wrap" />
-                                    </Grid>
-                                </Border>
-                                <Border Style="{StaticResource Style.InfoRowBorder}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="File Name" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.FileName}" Style="{StaticResource Text.TabularMono}" FontSize="12" Foreground="{StaticResource Brush.Text.Primary}" TextWrapping="Wrap" />
-                                    </Grid>
-                                </Border>
-                                <Border Padding="0,9">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Folder" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.DirectoryPath}" Style="{StaticResource Text.TabularMono}" FontSize="12" Foreground="{StaticResource Brush.Text.Secondary}" TextWrapping="Wrap" />
-                                    </Grid>
+                                <TextBlock Text="{DynamicResource Str_Info_GroupCredits}"
+                                           Style="{StaticResource Text.Eyebrow}"
+                                           Margin="0,4,0,6" />
+                                <Border Padding="14,4"
+                                        CornerRadius="{StaticResource Radius.Card}"
+                                        Background="{StaticResource Brush.Elevated}"
+                                        Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <Border Style="{StaticResource Style.InfoRowBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Performer" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.Performers}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Style="{StaticResource Style.InfoRowBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Album Artist" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.AlbumArtist}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Style="{StaticResource Style.InfoRowBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Album" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.Album}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Style="{StaticResource Style.InfoRowBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Composer" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.Composer}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Style="{StaticResource Style.InfoRowBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Conductor" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.Conductor}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Style="{StaticResource Style.InfoRowBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Genre" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.Genre}" Style="{StaticResource Text.Body}" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Style="{StaticResource Style.InfoRowBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Year" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.YearText}" Style="{StaticResource Text.TabularMonoValue}" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Style="{StaticResource Style.InfoRowBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Track / Disc" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.TrackDiscText}" Style="{StaticResource Text.TabularMonoValue}" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Padding="0,9">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Copyright" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.Copyright}" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Primary}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </Border>
+                                    </StackPanel>
                                 </Border>
 
-                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <TextBlock Text="{DynamicResource Str_Info_GroupFile}"
+                                           Style="{StaticResource Text.Eyebrow}"
+                                           Margin="0,0,0,6" />
+                                <Border Padding="14,4"
+                                        CornerRadius="{StaticResource Radius.Card}"
+                                        Background="{StaticResource Brush.Elevated}"
+                                        Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <Border Style="{StaticResource Style.InfoRowBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="File Name" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.FileName}" Style="{StaticResource Text.TabularMono}" FontSize="12" Foreground="{StaticResource Brush.Text.Primary}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Padding="0,9">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="128" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Folder" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.DirectoryPath}" Style="{StaticResource Text.TabularMono}" FontSize="12" Foreground="{StaticResource Brush.Text.Secondary}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                     <Button Style="{StaticResource Style.Button.Secondary}"
                                             Height="32"
                                             Command="{Binding OpenFileLocationCommand}"
@@ -265,33 +307,40 @@
                                            Style="{StaticResource Text.Eyebrow}"
                                            Margin="0,4,0,8" />
 
-                                <Border Style="{StaticResource Style.InfoRowBorder}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="136" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Codec" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.CodecFullDescription}" Style="{StaticResource Text.Body}" />
-                                    </Grid>
-                                </Border>
-                                <Border Style="{StaticResource Style.InfoRowBorder}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="136" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Resolution" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.SampleRateAndBitDepth}" Style="{StaticResource Text.TabularMonoValue}" />
-                                    </Grid>
-                                </Border>
-                                <Border Style="{StaticResource Style.InfoRowBorder}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="136" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Bitrate" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.BitrateText}" Style="{StaticResource Text.TabularMonoValue}" />
-                                    </Grid>
-                                </Border>
-                                <Border Style="{StaticResource Style.InfoRowBorder}" Margin="0,0,0,18">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="136" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="File Size" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.FileSizeText}" Style="{StaticResource Text.TabularMonoValue}" />
-                                    </Grid>
+                                <Border Padding="14,4"
+                                        CornerRadius="{StaticResource Radius.Card}"
+                                        Background="{StaticResource Brush.Elevated}"
+                                        Margin="0,0,0,18">
+                                    <StackPanel>
+                                        <Border Style="{StaticResource Style.InfoRowBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="136" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Codec" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.CodecFullDescription}" Style="{StaticResource Text.Body}" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Style="{StaticResource Style.InfoRowBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="136" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Resolution" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.SampleRateAndBitDepth}" Style="{StaticResource Text.TabularMonoValue}" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Style="{StaticResource Style.InfoRowBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="136" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Bitrate" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.BitrateText}" Style="{StaticResource Text.TabularMonoValue}" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Padding="0,9">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="136" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="File Size" Style="{StaticResource Text.Callout}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding InfoTargetDetails.FileSizeText}" Style="{StaticResource Text.TabularMonoValue}" />
+                                            </Grid>
+                                        </Border>
+                                    </StackPanel>
                                 </Border>
 
                                 <!-- 4-Node Monochrome Signal Chain -->
@@ -418,6 +467,12 @@
                                         <TextBlock Text="{Binding CurrentIntegrityReport.VerdictBadge}"
                                                    Style="{StaticResource Style.SheetVerdictText}" />
                                     </Border>
+                                    <TextBlock Text="{Binding CurrentIntegrityReport.PlainLanguageSummary}"
+                                               Style="{StaticResource Text.BodyEmph}"
+                                               Foreground="{StaticResource Brush.Text.Peak}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,6"
+                                               Visibility="{Binding CurrentIntegrityReport.PlainLanguageSummary, Converter={StaticResource NullToVisibilityConverter}}" />
                                     <TextBlock Text="{Binding CurrentIntegrityReport.LocalizedExplanation}"
                                                Style="{StaticResource Text.Callout}"
                                                Foreground="{StaticResource Brush.Text.Secondary}"

@@ -50,6 +50,8 @@
     <Color x:Key="Color.Overlay.BackdropScrimBottom">#8A000000</Color>
     <Color x:Key="Color.Overlay.MiniBackdropScrim">#7A000000</Color>
     <Color x:Key="Color.Overlay.MiniTrayBackdropScrim">#8C000000</Color>
+    <Color x:Key="Color.Overlay.DockTopHighlight">#18FFFFFF</Color>
+    <Color x:Key="Color.Overlay.ArtworkBadgeBg">#D9141414</Color>
     <Color x:Key="Color.Spectrum.GridLine">#1F1F1F</Color>
     <Color x:Key="Color.Spectrum.FillTop">#52FFFFFF</Color>
     <Color x:Key="Color.Spectrum.FillBottom">#08FFFFFF</Color>
@@ -146,6 +148,8 @@
     <SolidColorBrush x:Key="Brush.Overlay.LyricsHoverPill" Color="{StaticResource Color.Overlay.LyricsHoverPill}" />
     <SolidColorBrush x:Key="Brush.Overlay.MiniBackdropScrim" Color="{StaticResource Color.Overlay.MiniBackdropScrim}" />
     <SolidColorBrush x:Key="Brush.Overlay.MiniTrayBackdropScrim" Color="{StaticResource Color.Overlay.MiniTrayBackdropScrim}" />
+    <SolidColorBrush x:Key="Brush.Overlay.DockTopHighlight" Color="{StaticResource Color.Overlay.DockTopHighlight}" />
+    <SolidColorBrush x:Key="Brush.Overlay.ArtworkBadgeBg" Color="{StaticResource Color.Overlay.ArtworkBadgeBg}" />
     <SolidColorBrush x:Key="Brush.Spectrum.GridLine" Color="{StaticResource Color.Spectrum.GridLine}" />
 
     <LinearGradientBrush x:Key="Brush.Overlay.BackdropScrim" StartPoint="0,0" EndPoint="0,1">

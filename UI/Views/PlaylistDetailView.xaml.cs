@@ -112,9 +112,20 @@ public partial class PlaylistDetailView : UserControl
 
     private void PlaylistTracksList_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Apps || (e.Key == Key.F10 && Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)))
+        {
+            var focusedItem = AuraAudio.UI.Helpers.TreeNavigationHelper.FindAncestor<ListBoxItem>(Keyboard.FocusedElement as DependencyObject);
+            if (FluidBehaviors.OpenRowContextMenu(focusedItem))
+            {
+                e.Handled = true;
+            }
+            return;
+        }
+
         if (DataContext is not MainViewModel vm || PlaylistTracksList.SelectedItem is not Track track) return;
 
-        if (e.Key == Key.Enter)
+        if ((e.Key == Key.Enter || (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.None)) &&
+            !FluidBehaviors.IsInsideButton(Keyboard.FocusedElement as DependencyObject))
         {
             vm.PlaySelectedPlaylistTrackCommand.Execute(track);
             e.Handled = true;

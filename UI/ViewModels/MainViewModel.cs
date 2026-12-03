@@ -20,7 +20,50 @@ using Microsoft.Win32;
 
 namespace AuraAudio.UI.ViewModels;
 
-public sealed record PlaylistOverviewItem(Playlist Playlist, string? CoverArtCacheKey);
+public sealed record PlaylistOverviewItem(
+    Playlist Playlist,
+    string? CoverArtCacheKey,
+    IReadOnlyList<string> MosaicCoverKeys,
+    TimeSpan TotalDuration)
+{
+    public PlaylistOverviewItem(Playlist Playlist, string? CoverArtCacheKey)
+        : this(Playlist, CoverArtCacheKey, Array.Empty<string>(), TimeSpan.Zero)
+    {
+    }
+
+    public bool HasFourArtworkMosaic => MosaicCoverKeys.Count >= 4;
+    public string? MosaicKey0 => MosaicCoverKeys.Count > 0 ? MosaicCoverKeys[0] : CoverArtCacheKey;
+    public string? MosaicKey1 => MosaicCoverKeys.Count > 1 ? MosaicCoverKeys[1] : CoverArtCacheKey;
+    public string? MosaicKey2 => MosaicCoverKeys.Count > 2 ? MosaicCoverKeys[2] : CoverArtCacheKey;
+    public string? MosaicKey3 => MosaicCoverKeys.Count > 3 ? MosaicCoverKeys[3] : CoverArtCacheKey;
+
+    public string MetadataSummaryText
+    {
+        get
+        {
+            var lang = LocalizationManager.CurrentLanguage;
+            var culture = LocalizationManager.ActiveCulture;
+            bool isEn = string.Equals(lang, "en", StringComparison.OrdinalIgnoreCase);
+            string countText = Playlist.TrackCount.ToString("N0", culture);
+            string durText = LocalizationManager.FormatDurationSummary(TotalDuration);
+            return isEn
+                ? $"{countText} {(Playlist.TrackCount == 1 ? "track" : "tracks")} • {durText}"
+                : $"{countText} lagu • {durText}";
+        }
+    }
+
+    public string CreatedDateLabel
+    {
+        get
+        {
+            var lang = LocalizationManager.CurrentLanguage;
+            var culture = LocalizationManager.ActiveCulture;
+            bool isEn = string.Equals(lang, "en", StringComparison.OrdinalIgnoreCase);
+            string dateStr = Playlist.CreatedAt.ToLocalTime().ToString("dd MMM yyyy", culture);
+            return isEn ? $"Created {dateStr}" : $"Dibuat {dateStr}";
+        }
+    }
+}
 
 /// <summary>
 /// ViewModel Utama yang mengorkestrasi state antarmuka pengguna (120 FPS UI Thread)
@@ -220,6 +263,48 @@ public class MainViewModel : ViewModelBase, IDisposable
     {
         get => _selectedPlaylistCoverKey;
         private set => SetProperty(ref _selectedPlaylistCoverKey, value);
+    }
+
+    private bool _hasSelectedPlaylistMosaic;
+    public bool HasSelectedPlaylistMosaic
+    {
+        get => _hasSelectedPlaylistMosaic;
+        private set => SetProperty(ref _hasSelectedPlaylistMosaic, value);
+    }
+
+    private string? _selectedPlaylistMosaicKey0;
+    public string? SelectedPlaylistMosaicKey0
+    {
+        get => _selectedPlaylistMosaicKey0;
+        private set => SetProperty(ref _selectedPlaylistMosaicKey0, value);
+    }
+
+    private string? _selectedPlaylistMosaicKey1;
+    public string? SelectedPlaylistMosaicKey1
+    {
+        get => _selectedPlaylistMosaicKey1;
+        private set => SetProperty(ref _selectedPlaylistMosaicKey1, value);
+    }
+
+    private string? _selectedPlaylistMosaicKey2;
+    public string? SelectedPlaylistMosaicKey2
+    {
+        get => _selectedPlaylistMosaicKey2;
+        private set => SetProperty(ref _selectedPlaylistMosaicKey2, value);
+    }
+
+    private string? _selectedPlaylistMosaicKey3;
+    public string? SelectedPlaylistMosaicKey3
+    {
+        get => _selectedPlaylistMosaicKey3;
+        private set => SetProperty(ref _selectedPlaylistMosaicKey3, value);
+    }
+
+    private string _selectedPlaylistCreatedLabel = string.Empty;
+    public string SelectedPlaylistCreatedLabel
+    {
+        get => _selectedPlaylistCreatedLabel;
+        private set => SetProperty(ref _selectedPlaylistCreatedLabel, value);
     }
 
     public TrackExtendedDetails CurrentTrackDetails
@@ -615,7 +700,7 @@ public class MainViewModel : ViewModelBase, IDisposable
         }
 
         double khz = Math.Round(spec.SampleRateHz / 1000.0, 1);
-        string khzText = khz.ToString("0.#", CultureInfo.InvariantCulture);
+        string khzText = khz.ToString("0.#", AuraAudio.UI.Helpers.LocalizationManager.ActiveCulture);
         return $"{(int)spec.BitDepth}/{khzText} {spec.Codec}";
     }
 
@@ -2807,9 +2892,7 @@ public class MainViewModel : ViewModelBase, IDisposable
             .FirstOrDefault() ?? groups.FirstOrDefault()?.Album;
 
         var totalSpan = TimeSpan.FromMilliseconds(totalDurMs);
-        ArtistTotalRuntimeText = totalSpan.TotalHours >= 1
-            ? $"{(int)totalSpan.TotalHours} hr {totalSpan.Minutes} min"
-            : $"{Math.Max(1, (int)Math.Round(totalSpan.TotalMinutes))} min";
+        ArtistTotalRuntimeText = LocalizationManager.FormatDurationSummary(totalSpan);
 
         var distinctCodecs = tracks
             .Select(t => t.StreamSpec.Codec.ToString())
@@ -2823,10 +2906,14 @@ public class MainViewModel : ViewModelBase, IDisposable
             ? $"{hiResCount} of {tracks.Count} tracks Hi-Res"
             : "Standard Lossless / PCM";
 
-        bool isEn = AuraAudio.UI.Helpers.LocalizationManager.CurrentLanguage == "en";
+        var culture = LocalizationManager.ActiveCulture;
+        bool isEn = string.Equals(LocalizationManager.CurrentLanguage, "en", StringComparison.OrdinalIgnoreCase);
+        string albumStr = albums.Count.ToString("N0", culture);
+        string trackStr = tracks.Count.ToString("N0", culture);
+        string durStr = LocalizationManager.FormatDurationSummary(totalSpan);
         ArtistStatsSummary = isEn
-            ? $"{albums.Count} {(albums.Count == 1 ? "Album" : "Albums")} • {tracks.Count} {(tracks.Count == 1 ? "Track" : "Tracks")} • {(int)totalSpan.TotalMinutes} min"
-            : $"{albums.Count} Album • {tracks.Count} Lagu • {(int)totalSpan.TotalMinutes} Menit";
+            ? $"{albumStr} {(albums.Count == 1 ? "Album" : "Albums")} • {trackStr} {(tracks.Count == 1 ? "Track" : "Tracks")} • {durStr}"
+            : $"{albumStr} Album • {trackStr} Lagu • {durStr}";
     }
 
     private NavigationEntry CaptureNavigationEntry(string route) =>
@@ -3199,13 +3286,15 @@ public class MainViewModel : ViewModelBase, IDisposable
         foreach (var pl in list)
         {
             string? coverKey = null;
+            IReadOnlyList<string> mosaicKeys = Array.Empty<string>();
+            TimeSpan totalDuration = TimeSpan.Zero;
             try
             {
                 var plTracks = _db.GetTracksForPlaylist(pl.Id);
-                coverKey = plTracks.FirstOrDefault(t => !string.IsNullOrEmpty(t.CoverArtCacheKey))?.CoverArtCacheKey;
+                (coverKey, mosaicKeys, totalDuration) = CollectPlaylistVisualSummary(plTracks);
             }
             catch { }
-            cards.Add(new PlaylistOverviewItem(pl, coverKey));
+            cards.Add(new PlaylistOverviewItem(pl, coverKey, mosaicKeys, totalDuration));
         }
         SavedPlaylistCards.ReplaceAll(cards);
     }
@@ -3219,24 +3308,63 @@ public class MainViewModel : ViewModelBase, IDisposable
         {
             SelectedPlaylistTracks.ReplaceAll(Array.Empty<Track>());
             SelectedPlaylistSummaryText = string.Empty;
+            SelectedPlaylistCreatedLabel = string.Empty;
             SelectedPlaylistCoverKey = null;
+            HasSelectedPlaylistMosaic = false;
+            SelectedPlaylistMosaicKey0 = null;
+            SelectedPlaylistMosaicKey1 = null;
+            SelectedPlaylistMosaicKey2 = null;
+            SelectedPlaylistMosaicKey3 = null;
             return;
         }
 
         var tracks = _db.GetTracksForPlaylist(_selectedPlaylist.Id);
         SelectedPlaylistTracks.ReplaceAll(tracks);
-        SelectedPlaylistCoverKey = tracks.FirstOrDefault(t => !string.IsNullOrEmpty(t.CoverArtCacheKey))?.CoverArtCacheKey;
+
+        var (coverKey, mosaicKeys, span) = CollectPlaylistVisualSummary(tracks);
+        SelectedPlaylistCoverKey = coverKey;
+        HasSelectedPlaylistMosaic = mosaicKeys.Count >= 4;
+        SelectedPlaylistMosaicKey0 = mosaicKeys.Count > 0 ? mosaicKeys[0] : coverKey;
+        SelectedPlaylistMosaicKey1 = mosaicKeys.Count > 1 ? mosaicKeys[1] : coverKey;
+        SelectedPlaylistMosaicKey2 = mosaicKeys.Count > 2 ? mosaicKeys[2] : coverKey;
+        SelectedPlaylistMosaicKey3 = mosaicKeys.Count > 3 ? mosaicKeys[3] : coverKey;
+
+        var culture = LocalizationManager.ActiveCulture;
+        bool isEn = string.Equals(LocalizationManager.CurrentLanguage, "en", StringComparison.OrdinalIgnoreCase);
+        string countText = tracks.Count.ToString("N0", culture);
+        string durText = LocalizationManager.FormatDurationSummary(span);
+        SelectedPlaylistSummaryText = isEn
+            ? $"{countText} {(tracks.Count == 1 ? "Track" : "Tracks")} • {durText}"
+            : $"{countText} Lagu • {durText}";
+
+        string dateStr = _selectedPlaylist.CreatedAt.ToLocalTime().ToString("dd MMM yyyy", culture);
+        SelectedPlaylistCreatedLabel = isEn ? $"Created {dateStr}" : $"Dibuat {dateStr}";
+    }
+
+    private static (string? PrimaryCover, IReadOnlyList<string> DistinctMosaicCovers, TimeSpan TotalDuration)
+        CollectPlaylistVisualSummary(IReadOnlyList<Track> tracks)
+    {
+        string? primary = null;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var mosaic = new List<string>(4);
         long totalDurMs = 0;
+
         for (int i = 0; i < tracks.Count; i++)
         {
-            totalDurMs += (long)tracks[i].Duration.TotalMilliseconds;
+            var t = tracks[i];
+            totalDurMs += (long)t.Duration.TotalMilliseconds;
+            var key = t.CoverArtCacheKey;
+            if (!string.IsNullOrEmpty(key))
+            {
+                primary ??= key;
+                if (mosaic.Count < 4 && seen.Add(key))
+                {
+                    mosaic.Add(key);
+                }
+            }
         }
 
-        var span = TimeSpan.FromMilliseconds(totalDurMs);
-        bool isEn = AuraAudio.UI.Helpers.LocalizationManager.CurrentLanguage == "en";
-        SelectedPlaylistSummaryText = isEn
-            ? $"{tracks.Count} {(tracks.Count == 1 ? "Track" : "Tracks")} • {(int)span.TotalMinutes} min"
-            : $"{tracks.Count} Lagu • {(int)span.TotalMinutes} Menit";
+        return (primary, mosaic, TimeSpan.FromMilliseconds(totalDurMs));
     }
 
     /// <summary>
@@ -3349,14 +3477,49 @@ public class MainViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(EmptyLibraryTitle));
         OnPropertyChanged(nameof(EmptyLibraryDesc));
         OnPropertyChanged(nameof(CurrentIntegrityReport));
+        OnPropertyChanged(nameof(LcdSpecBadge));
+        AudioMetadataReader.InvalidateExtendedDetailsCache(null);
         RefreshSidebarDriverStatus();
         UpdateLibraryStatsText();
         RefreshQueue();
+        LoadPlaylists();
         LoadSelectedPlaylistTracks();
         RefreshCurrentTrackExtendedContext();
+        if (_infoTargetTrack != null)
+        {
+            PrepareInfoSheetForTrack(_infoTargetTrack);
+        }
+        Settings.RefreshEngineStats();
         NotifyBreadcrumbChanged();
         if (DisplayedAlbums.Count > 0) LoadAlbums();
-        if (DisplayedArtists.Count > 0) LoadArtists(SearchQuery);
+        if (DisplayedArtists.Count > 0 && SelectedArtist == null) LoadArtists(SearchQuery);
+        if (SelectedArtist != null) RefreshSelectedArtistLocalizedStats();
+    }
+
+    private void RefreshSelectedArtistLocalizedStats()
+    {
+        if (ArtistAlbumGroups.Count == 0) return;
+
+        int trackCount = 0;
+        long totalMs = 0;
+        foreach (var group in ArtistAlbumGroups)
+        {
+            trackCount += group.TrackCount;
+            totalMs += (long)group.TotalDuration.TotalMilliseconds;
+            group.NotifySummaryChanged();
+        }
+
+        var totalSpan = TimeSpan.FromMilliseconds(totalMs);
+        ArtistTotalRuntimeText = LocalizationManager.FormatDurationSummary(totalSpan);
+
+        var culture = LocalizationManager.ActiveCulture;
+        bool isEn = string.Equals(LocalizationManager.CurrentLanguage, "en", StringComparison.OrdinalIgnoreCase);
+        string albumStr = ArtistAlbumGroups.Count.ToString("N0", culture);
+        string trackStr = trackCount.ToString("N0", culture);
+        string durStr = LocalizationManager.FormatDurationSummary(totalSpan);
+        ArtistStatsSummary = isEn
+            ? $"{albumStr} {(ArtistAlbumGroups.Count == 1 ? "Album" : "Albums")} • {trackStr} {(trackCount == 1 ? "Track" : "Tracks")} • {durStr}"
+            : $"{albumStr} Album • {trackStr} Lagu • {durStr}";
     }
 
     private bool _isDisposed;

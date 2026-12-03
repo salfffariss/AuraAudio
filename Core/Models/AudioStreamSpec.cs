@@ -38,19 +38,19 @@ public record AudioStreamSpec
     public bool IsDsd => Codec is AudioCodec.DSD_DSF or AudioCodec.DSD_DFF;
 
     /// <summary>
-    /// Formats a PCM sample rate consistently across all UI surfaces using invariant audio notation
-    /// (e.g., "44.1 kHz", "48.0 kHz", "96.0 kHz").
+    /// Formats a PCM sample rate consistently across all UI surfaces using the active UI language culture
+    /// (e.g., "44.1 kHz" in EN, "44,1 kHz" in ID).
     /// </summary>
     public static string FormatSampleRateKhz(uint sampleRateHz) =>
-        $"{(sampleRateHz / 1000.0).ToString("0.0", CultureInfo.InvariantCulture)} kHz";
+        $"{(sampleRateHz / 1000.0).ToString("0.0", AuraAudio.UI.Helpers.LocalizationManager.ActiveCulture)} kHz";
 
     /// <summary>
-    /// Formats a bitrate consistently across all UI surfaces with invariant thousands separators
-    /// (e.g., "2,004 kbps", "320 kbps", or "Variable").
+    /// Formats a bitrate consistently across all UI surfaces using the active UI language culture
+    /// (e.g., "2,004 kbps" in EN, "2.004 kbps" in ID, or "Variable").
     /// </summary>
     public static string FormatBitrateKbps(uint bitrateKbps) =>
         bitrateKbps > 0
-            ? $"{bitrateKbps.ToString("N0", CultureInfo.InvariantCulture)} kbps"
+            ? $"{bitrateKbps.ToString("N0", AuraAudio.UI.Helpers.LocalizationManager.ActiveCulture)} kbps"
             : "Variable";
 
     /// <summary>
@@ -74,7 +74,7 @@ public record AudioStreamSpec
         {
             if (IsDsd)
             {
-                string mhz = (SampleRateHz / 1_000_000.0).ToString("0.00", CultureInfo.InvariantCulture);
+                string mhz = (SampleRateHz / 1_000_000.0).ToString("0.00", AuraAudio.UI.Helpers.LocalizationManager.ActiveCulture);
                 string dsdName = SampleRateHz switch
                 {
                     >= 11_289_600 => "DSD256",

@@ -39,10 +39,11 @@ public sealed record TrackExtendedDetails
     {
         ArgumentNullException.ThrowIfNull(track);
 
+        var culture = AuraAudio.UI.Helpers.LocalizationManager.ActiveCulture;
         double mb = track.FileSizeBytes / (1024.0 * 1024.0);
         string sizeStr = mb >= 0.01
-            ? $"{mb.ToString("0.00", CultureInfo.InvariantCulture)} MB"
-            : $"{track.FileSizeBytes.ToString("N0", CultureInfo.InvariantCulture)} B";
+            ? $"{mb.ToString("0.00", culture)} MB"
+            : $"{track.FileSizeBytes.ToString("N0", culture)} B";
 
         uint kbps = track.StreamSpec.BitrateKbps;
         if (kbps == 0 && track.Duration.TotalSeconds > 0.05 && track.FileSizeBytes > 0)

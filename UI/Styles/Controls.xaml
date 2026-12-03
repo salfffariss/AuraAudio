@@ -497,7 +497,7 @@
     <Style x:Key="Style.Slider.MonochromeScrubber" TargetType="Slider">
         <Setter Property="Focusable" Value="True" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource Style.FocusVisual.Monochrome}" />
-        <Setter Property="IsMoveToPointEnabled" Value="True" />
+        <Setter Property="IsMoveToPointEnabled" Value="False" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Height" Value="16" />
         <Setter Property="Template">
@@ -511,7 +511,9 @@
                                 Background="{StaticResource Brush.Scrubber.Track}" />
                         <Track x:Name="PART_Track" VerticalAlignment="Center">
                             <Track.DecreaseRepeatButton>
-                                <RepeatButton x:Name="DecreaseBarButton" Style="{StaticResource Style.RepeatButton.Transparent}">
+                                <RepeatButton x:Name="DecreaseBarButton"
+                                              IsHitTestVisible="False"
+                                              Style="{StaticResource Style.RepeatButton.Transparent}">
                                     <RepeatButton.Template>
                                         <ControlTemplate TargetType="RepeatButton">
                                             <Border x:Name="ElasticFillBar"
@@ -524,7 +526,8 @@
                                 </RepeatButton>
                             </Track.DecreaseRepeatButton>
                             <Track.IncreaseRepeatButton>
-                                <RepeatButton Style="{StaticResource Style.RepeatButton.Transparent}" />
+                                <RepeatButton IsHitTestVisible="False"
+                                              Style="{StaticResource Style.RepeatButton.Transparent}" />
                             </Track.IncreaseRepeatButton>
                             <Track.Thumb>
                                 <Thumb x:Name="ThumbControl" Opacity="0">
@@ -555,7 +558,7 @@
     <Style x:Key="Style.Slider.FullScreenScrubber" TargetType="Slider">
         <Setter Property="Focusable" Value="True" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource Style.FocusVisual.Monochrome}" />
-        <Setter Property="IsMoveToPointEnabled" Value="True" />
+        <Setter Property="IsMoveToPointEnabled" Value="False" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Height" Value="22" />
         <Setter Property="Template">
@@ -569,7 +572,8 @@
                                 Background="{StaticResource Brush.Scrubber.Track}" />
                         <Track x:Name="PART_Track" VerticalAlignment="Center">
                             <Track.DecreaseRepeatButton>
-                                <RepeatButton Style="{StaticResource Style.RepeatButton.Transparent}">
+                                <RepeatButton IsHitTestVisible="False"
+                                              Style="{StaticResource Style.RepeatButton.Transparent}">
                                     <RepeatButton.Template>
                                         <ControlTemplate TargetType="RepeatButton">
                                             <Border Height="8"
@@ -581,7 +585,8 @@
                                 </RepeatButton>
                             </Track.DecreaseRepeatButton>
                             <Track.IncreaseRepeatButton>
-                                <RepeatButton Style="{StaticResource Style.RepeatButton.Transparent}" />
+                                <RepeatButton IsHitTestVisible="False"
+                                              Style="{StaticResource Style.RepeatButton.Transparent}" />
                             </Track.IncreaseRepeatButton>
                             <Track.Thumb>
                                 <Thumb x:Name="ThumbControl" Opacity="0.9">

@@ -128,6 +128,7 @@
     <sys:String x:Key="Str_Artist_BackToArtists">Kembali ke Artis</sys:String>
     <sys:String x:Key="Str_Artist_RelatedAlbums">Album Terkait</sys:String>
     <sys:String x:Key="Str_Artist_CompleteDiscography">Diskografi Lengkap per Album</sys:String>
+    <sys:String x:Key="Str_Artist_OpenArtistPage">Buka Halaman Artis</sys:String>
 
     <!-- Pemeriksa Keaslian Audio -->
     <sys:String x:Key="Str_Inspect_Title">Inspeksi Keaslian &amp; Spesifikasi Audio</sys:String>
@@ -149,19 +150,19 @@
     <sys:String x:Key="Str_Inspect_HardwareOutput">Jalur Output Hardware</sys:String>
     <sys:String x:Key="Str_Inspect_FftGraphTitle">Kurva Spektrum Frekuensi (0 dBFS sampai -145 dBFS)</sys:String>
     <sys:String x:Key="Str_Inspect_LegendPowerSpectrum">Kurva Suara</sys:String>
-    <sys:String x:Key="Str_Inspect_LegendCdLimit">Batas CD (22.05 kHz)</sys:String>
+    <sys:String x:Key="Str_Inspect_LegendCdLimit">Batas CD (22,05 kHz)</sys:String>
     <sys:String x:Key="Str_Inspect_LegendDetectedCutoff">Titik Potong Terukur</sys:String>
     <sys:String x:Key="Str_Inspect_DsdNotice">Kurva Representatif DSD (Tidak Diukur Langsung)</sys:String>
     <sys:String x:Key="Str_Inspect_LoadingTitle">Memeriksa keaslian dan spektrum frekuensi...</sys:String>
     <sys:String x:Key="Str_Inspect_LoadingDesc">Menganalisis potongan frekuensi lintas segmen lagu dan integritas bit...</sys:String>
     <sys:String x:Key="Str_Inspect_SpectralSlope">Kemiringan Transisi</sys:String>
     <sys:String x:Key="Str_Inspect_EntropyLabel">Entropi Shannon LSB</sys:String>
-    <sys:String x:Key="Str_Inspect_DitherWarning">Lantai Dither 16-Bit Terdeteksi (-130.7 dBFS)</sys:String>
+    <sys:String x:Key="Str_Inspect_DitherWarning">Lantai Dither 16-Bit Terdeteksi (-130,7 dBFS)</sys:String>
     <sys:String x:Key="Str_Inspect_NoiseFloorLabel">Lantai Derau Atas</sys:String>
     <sys:String x:Key="Str_Inspect_TelemetryTitle">Data Pengukuran Teknis</sys:String>
     <sys:String x:Key="Str_Inspect_AnalyzedSegment">Segmen Dianalisis</sys:String>
     <sys:String x:Key="Str_Inspect_ContainerFormat">Format Wadah</sys:String>
-    <sys:String x:Key="Str_Inspect_Power22k">Daya @ 22.05 kHz / Batas File</sys:String>
+    <sys:String x:Key="Str_Inspect_Power22k">Daya @ 22,05 kHz / Batas File</sys:String>
     <sys:String x:Key="Str_Inspect_PowerNyquist">Daya @ Nyquist Fisik</sys:String>
     <sys:String x:Key="Str_Inspect_NoiseStdDev">Derau Atas &amp; Variasi</sys:String>
     <sys:String x:Key="Str_Inspect_TechSegmentHint">Posisi berenergi tinggi dari hasil pindai beberapa segmen</sys:String>
@@ -170,12 +171,12 @@
     <sys:String x:Key="Str_Inspect_TechSlopeHint">Lebih curam dari -36 dB/oktaf menandakan filter pemotong</sys:String>
     <sys:String x:Key="Str_Inspect_TechDrop">Penurunan di Titik Belok</sys:String>
     <sys:String x:Key="Str_Inspect_TechDropHint">Selisih daya tepat sebelum dan sesudah titik belok</sys:String>
-    <sys:String x:Key="Str_Inspect_TechPowersHint">Energi tersisa di batas CD (22.05 kHz) dan batas maksimal file</sys:String>
+    <sys:String x:Key="Str_Inspect_TechPowersHint">Energi tersisa di batas CD (22,05 kHz) dan batas maksimal file</sys:String>
     <sys:String x:Key="Str_Inspect_TechLsb">Aktivitas &amp; Entropi Bit Bawah</sys:String>
-    <sys:String x:Key="Str_Inspect_TechLsbHint">Keaktifan byte terbawah (LSB) dan acakan Shannon (maks 8.00 bit)</sys:String>
+    <sys:String x:Key="Str_Inspect_TechLsbHint">Keaktifan byte terbawah (LSB) dan acakan Shannon (maks 8,00 bit)</sys:String>
     <sys:String x:Key="Str_Inspect_TechNoiseHint">Rata-rata lantai derau dan sebaran variasi di pita atas</sys:String>
     <sys:String x:Key="Str_Inspect_TechImaging">Korelasi Bayangan Resampler</sys:String>
-    <sys:String x:Key="Str_Inspect_TechImagingHint">Nilai r &gt;= 0.65 menandakan cermin pantulan dari resampler lama</sys:String>
+    <sys:String x:Key="Str_Inspect_TechImagingHint">Nilai r &gt;= 0,65 menandakan cermin pantulan dari resampler lama</sys:String>
 
     <!-- Tampilan Playlist -->
     <sys:String x:Key="Str_Playlist_Badge">Playlist</sys:String>
@@ -186,7 +187,9 @@
     <sys:String x:Key="Str_Playlist_PlayPlaylist">Putar Playlist</sys:String>
     <sys:String x:Key="Str_Playlist_ShufflePlaylist">Acak Playlist</sys:String>
     <sys:String x:Key="Str_Playlist_Rename">Ubah Nama</sys:String>
+    <sys:String x:Key="Str_Playlist_ExportM3u">Ekspor M3U</sys:String>
     <sys:String x:Key="Str_Playlist_Delete">Hapus</sys:String>
+    <sys:String x:Key="Str_Playlist_CreatedPrefix">Dibuat</sys:String>
     <sys:String x:Key="Str_Playlist_EmptyNotice">Belum ada playlist tersimpan. Ketik nama di atas untuk membuat playlist baru.</sys:String>
     <sys:String x:Key="Str_Playlist_EmptySelectTitle">Pilih playlist</sys:String>
     <sys:String x:Key="Str_Playlist_EmptySelectDesc">Pilih playlist di sebelah kiri atau buat playlist baru untuk melihat daftar lagunya.</sys:String>
@@ -212,7 +215,7 @@
     <sys:String x:Key="Str_Hw_LatencySafeHint">250 ms (Paling Stabil)</sys:String>
     <sys:String x:Key="Str_Hw_DsdHeader">Metode Pemutaran Berkas SACD / DSD</sys:String>
     <sys:String x:Key="Str_Hw_DsdDopTitle">DoP 1.0 (DSD over PCM)</sys:String>
-    <sys:String x:Key="Str_Hw_DsdDopDesc">Membungkus aliran DSD mentah ke frame PCM 176.4/352.8 kHz dengan penanda 0x05/0xFA untuk DAC yang mendukung DoP.</sys:String>
+    <sys:String x:Key="Str_Hw_DsdDopDesc">Membungkus aliran DSD mentah ke frame PCM 176,4/352,8 kHz dengan penanda 0x05/0xFA untuk DAC yang mendukung DoP.</sys:String>
     <sys:String x:Key="Str_Hw_DsdDecimTitle">PCM Decimation (Filter FIR 64-bit)</sys:String>
     <sys:String x:Key="Str_Hw_DsdDecimDesc">Mengonversi DSD menjadi PCM 24-bit melalui filter FIR fase linier agar kompatibel di semua soundcard biasa.</sys:String>
     <sys:String x:Key="Str_Hw_FooterNote">Perubahan langsung aktif tanpa perlu memulai ulang aplikasi.</sys:String>
@@ -334,6 +337,7 @@
     <sys:String x:Key="Str_A11y_ToggleLyricsSplit">Tampilkan Panel Lirik (Ctrl+Shift+L)</sys:String>
     <sys:String x:Key="Str_A11y_NoLyricsSplitTip">Lirik tidak tersedia untuk lagu ini. Impor lewat Info Lagu atau panel Lirik.</sys:String>
     <sys:String x:Key="Str_A11y_SwitchToAlbumView">Pindah ke Tampilan Album</sys:String>
+    <sys:String x:Key="Str_A11y_SwitchToCompactView">Pindah ke Tampilan Ringkas</sys:String>
     <sys:String x:Key="Str_A11y_ToggleMiniViewMode">Ubah Tampilan Ringkas atau Album</sys:String>
     <sys:String x:Key="Str_A11y_ReturnToMainTip">Kembali ke Jendela Utama (Esc)</sys:String>
     <sys:String x:Key="Str_A11y_ToggleLyricsTray">Buka atau Tutup Laci Lirik</sys:String>
@@ -347,6 +351,7 @@
 
     <!-- Judul Panel Inspector & Info Lagu -->
     <sys:String x:Key="Str_Inspect_SpectrumHeading">Spektrum FFT Nyquist (dBFS vs kHz)</sys:String>
+    <sys:String x:Key="Str_Inspect_LegendCdShort">CD 22,05k</sys:String>
     <sys:String x:Key="Str_Inspect_CardContainer">Wadah &amp; Codec</sys:String>
     <sys:String x:Key="Str_Inspect_CardBandwidth">Lebar Pita Frekuensi</sys:String>
     <sys:String x:Key="Str_Inspect_CardBitDepth">Kedalaman Bit &amp; Entropi LSB</sys:String>
@@ -356,6 +361,8 @@
     <sys:String x:Key="Str_Inspect_MetricLsbActivity">Aktivitas LSB</sys:String>
     <sys:String x:Key="Str_Inspect_MetricLsbEntropy">Entropi LSB</sys:String>
     <sys:String x:Key="Str_Inspect_MetricSampledAt">Titik Sampel</sys:String>
+    <sys:String x:Key="Str_Info_GroupCredits">Lagu &amp; Kredit</sys:String>
+    <sys:String x:Key="Str_Info_GroupFile">Berkas &amp; Lokasi</sys:String>
     <sys:String x:Key="Str_Info_FileSpecsHeading">Spesifikasi Format Berkas</sys:String>
     <sys:String x:Key="Str_Info_SignalChainHeading">Rantai Sinyal Bit-Perfect Aktif</sys:String>
 </ResourceDictionary>

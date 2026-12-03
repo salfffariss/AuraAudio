@@ -186,13 +186,16 @@ public class HardwareConfigViewModel : ViewModelBase
         get
         {
             bool isEn = LocalizationManager.CurrentLanguage == "en";
+            var culture = LocalizationManager.ActiveCulture;
+            string pcm176 = (176.4).ToString("0.0", culture);
+            string pcm352 = (352.8).ToString("0.0", culture);
             return IsDsdDoP
                 ? (isEn
-                    ? "DoP 1.0 (DSD over PCM): Raw DSD bitstream packed into 176.4/352.8 kHz PCM frames with 0x05/0xFA markers for DSD-capable DACs."
-                    : "DoP 1.0 (DSD over PCM): Bitstream DSD dibungkus ke frame PCM 176.4/352.8 kHz dengan marker 0x05/0xFA untuk DAC berfitur DSD.")
+                    ? $"DoP 1.0 (DSD over PCM): Raw DSD bitstream packed into {pcm176}/{pcm352} kHz PCM frames with 0x05/0xFA markers for DSD-capable DACs."
+                    : $"DoP 1.0 (DSD over PCM): Bitstream DSD dibungkus ke frame PCM {pcm176}/{pcm352} kHz dengan marker 0x05/0xFA untuk DAC berfitur DSD.")
                 : (isEn
-                    ? "PCM Decimation: Converted to 24-bit / 176.4 kHz PCM via linear-phase 64-bit FIR Low-Pass Filter (Compatible with all standard soundcards)."
-                    : "PCM Decimation: Dikonversi ke 24-bit / 176.4 kHz PCM melalui 64-bit FIR Low-Pass Filter (Kompatibel dengan semua soundcard).");
+                    ? $"PCM Decimation: Converted to 24-bit / {pcm176} kHz PCM via linear-phase 64-bit FIR Low-Pass Filter (Compatible with all standard soundcards)."
+                    : $"PCM Decimation: Dikonversi ke 24-bit / {pcm176} kHz PCM melalui 64-bit FIR Low-Pass Filter (Kompatibel dengan semua soundcard).");
         }
     }
 
@@ -202,7 +205,8 @@ public class HardwareConfigViewModel : ViewModelBase
         {
             bool isEn = LocalizationManager.CurrentLanguage == "en";
             if (SelectedDevice == null) return isEn ? "No device selected" : "Tidak ada perangkat dipilih";
-            var rates = string.Join(", ", SelectedDevice.SupportedSampleRates.Select(r => $"{r / 1000.0:F1}k"));
+            var culture = LocalizationManager.ActiveCulture;
+            var rates = string.Join(", ", SelectedDevice.SupportedSampleRates.Select(r => $"{(r / 1000.0).ToString("0.0", culture)}k"));
             return isEn
                 ? $"ID: {SelectedDevice.Id}\nMax Bit-Depth: {SelectedDevice.MaxBitDepth}\nNative Sample Rates: {rates}"
                 : $"ID: {SelectedDevice.Id}\nKedalaman Bit Maks: {SelectedDevice.MaxBitDepth}\nFrekuensi Native: {rates}";

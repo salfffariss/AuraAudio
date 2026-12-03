@@ -187,7 +187,7 @@
                       FocusVisualStyle="{x:Null}"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
-            <Grid MaxWidth="1340" Margin="30,24,30,104">
+            <Grid MaxWidth="920" HorizontalAlignment="Left" Margin="30,24,30,104">
                 <!-- Empty Selection Hint -->
                 <Border Padding="28,24"
                         VerticalAlignment="Top"
@@ -209,15 +209,18 @@
                         </Grid.ColumnDefinitions>
 
                         <Grid Grid.Column="0" Width="80" Height="80" VerticalAlignment="Center">
+                            <Grid.OpacityMask>
+                                <VisualBrush>
+                                    <VisualBrush.Visual>
+                                        <Border Width="80" Height="80" CornerRadius="40" Background="{StaticResource Brush.Neutral.00}" />
+                                    </VisualBrush.Visual>
+                                </VisualBrush>
+                            </Grid.OpacityMask>
                             <Border CornerRadius="40"
                                     Background="{StaticResource Brush.Surface}" />
-                            <Border CornerRadius="40"
-                                    RenderOptions.BitmapScalingMode="HighQuality">
-                                <Border.Background>
-                                    <ImageBrush Stretch="UniformToFill"
-                                                ImageSource="{Binding SelectedArtist.SampleCoverKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
-                                </Border.Background>
-                            </Border>
+                            <Image Source="{Binding SelectedArtist.SampleCoverKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}"
+                                   Stretch="UniformToFill"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
                         </Grid>
 
                         <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
@@ -227,28 +230,38 @@
                                        Style="{StaticResource Text.Callout}"
                                        Foreground="{StaticResource Brush.Text.Tertiary}"
                                        Margin="0,3,0,14" />
-                            <StackPanel Orientation="Horizontal">
+                            <WrapPanel Orientation="Horizontal">
                                 <Button Style="{StaticResource Style.Button.Primary}"
+                                        Margin="0,0,8,4"
                                         Content="Play"
                                         Command="{Binding PlayArtistAllCommand}" />
                                 <Button Style="{StaticResource Style.Button.Secondary}"
-                                        Margin="8,0,0,0"
+                                        Margin="0,0,8,4"
                                         Content="Shuffle"
                                         Command="{Binding ShuffleArtistAllCommand}" />
-                                <Button Style="{StaticResource Style.Button.Ghost}"
-                                        Margin="10,0,0,0"
-                                        Content="Open Full Artist Page ›"
+                                <Button AutomationProperties.AutomationId="Aura.Artists.OpenFullPage"
+                                        Style="{StaticResource Style.Button.Secondary}"
+                                        Margin="4,0,0,4"
                                         Command="{Binding OpenFullArtistPageCommand}"
-                                        CommandParameter="{Binding SelectedArtist}" />
-                            </StackPanel>
+                                        CommandParameter="{Binding SelectedArtist}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{DynamicResource Str_Artist_OpenArtistPage}" VerticalAlignment="Center" />
+                                        <TextBlock Text=" ›" VerticalAlignment="Center" Foreground="{StaticResource Brush.Text.Secondary}" />
+                                    </StackPanel>
+                                </Button>
+                            </WrapPanel>
                         </StackPanel>
                     </Grid>
 
-                    <!-- Grouped Discography: Album Cover (120x120) + Inline 40px Tracklist -->
+                    <!-- Grouped Discography: Album Cover (120x120) + Inline 40px Tracklist inside clean surface cards -->
                     <ItemsControl ItemsSource="{Binding ArtistAlbumGroups}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Margin="0,0,0,28">
+                                <Border CornerRadius="{StaticResource Radius.Card}"
+                                        Background="{StaticResource Brush.Surface}"
+                                        Padding="18,16"
+                                        Margin="0,0,0,16">
+                                    <StackPanel>
                                     <!-- Album Subheader Row -->
                                     <Grid Margin="0,0,0,12">
                                         <Grid.ColumnDefinitions>
@@ -490,7 +503,8 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </Border>
-                                </StackPanel>
+                                    </StackPanel>
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

@@ -16,10 +16,13 @@ public record Playlist(
     {
         get
         {
-            bool isEn = AuraAudio.UI.Helpers.LocalizationManager.CurrentLanguage == "en";
+            var lang = AuraAudio.UI.Helpers.LocalizationManager.CurrentLanguage;
+            var culture = AuraAudio.UI.Helpers.LocalizationManager.ActiveCulture;
+            bool isEn = string.Equals(lang, "en", StringComparison.OrdinalIgnoreCase);
+            string dateStr = CreatedAt.ToLocalTime().ToString("dd MMM yyyy", culture);
             return isEn
-                ? $"{TrackCount} {(TrackCount == 1 ? "track" : "tracks")} • {CreatedAt:dd MMM yyyy}"
-                : $"{TrackCount} lagu • {CreatedAt:dd MMM yyyy}";
+                ? $"{TrackCount} {(TrackCount == 1 ? "track" : "tracks")} • Created {dateStr}"
+                : $"{TrackCount} lagu • Dibuat {dateStr}";
         }
     }
 }

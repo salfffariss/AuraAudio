@@ -32,6 +32,7 @@ public partial class MainWindow : Window
     private bool _isClosingMainWindow;
     private bool _isDraggingScrubber;
     private WeakReference<IInputElement>? _preSheetFocusedElement;
+    private WeakReference<IInputElement>? _lastMouseActivatedButton;
 
     public MainWindow() : this(new MainViewModel())
     {
@@ -182,6 +183,13 @@ public partial class MainWindow : Window
     {
         if (e.PropertyName == nameof(MainViewModel.CurrentView))
         {
+            if (Keyboard.FocusedElement is UIElement focusedElement &&
+                !ReferenceEquals(focusedElement, this) &&
+                !focusedElement.IsVisible)
+            {
+                FocusWindowRoot();
+            }
+
             if (SpringAnimator.IsReducedMotion)
             {
                 var (_, translate) = SpringAnimator.EnsureTransformGroup(ContentStageHost);
@@ -276,6 +284,17 @@ public partial class MainWindow : Window
             if (_preSheetFocusedElement == null)
             {
                 IInputElement? current = Keyboard.FocusedElement ?? FocusManager.GetFocusedElement(this);
+                if (current == null || ReferenceEquals(current, this))
+                {
+                    if (_lastMouseActivatedButton != null &&
+                        _lastMouseActivatedButton.TryGetTarget(out IInputElement? clickedBtn) &&
+                        !IsInsideModalOverlay(clickedBtn as DependencyObject))
+                    {
+                        current = clickedBtn;
+                    }
+                }
+                _lastMouseActivatedButton = null;
+
                 if (current != null && !ReferenceEquals(current, this) && !IsInsideModalOverlay(current as DependencyObject))
                 {
                     _preSheetFocusedElement = new WeakReference<IInputElement>(current);
@@ -908,8 +927,11 @@ public partial class MainWindow : Window
 
     private void DockScrubber_DragCompleted(object sender, DragCompletedEventArgs e)
     {
-        _isDraggingScrubber = false;
-        _viewModel.OnSliderDragCompleted(DockScrubber.Value);
+        if (_isDraggingScrubber)
+        {
+            _isDraggingScrubber = false;
+            _viewModel.OnSliderDragCompleted(DockScrubber.Value);
+        }
     }
 
     private void DockScrubber_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -932,9 +954,17 @@ public partial class MainWindow : Window
     // =========================================================================
     private void OnWindowPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is DependencyObject src && !IsInsideFocusableInput(src))
+        if (e.OriginalSource is DependencyObject src)
         {
-            FocusWindowRoot();
+            var btn = TreeNavigationHelper.FindAncestor<ButtonBase>(src);
+            _lastMouseActivatedButton = btn != null && !IsInsideModalOverlay(btn)
+                ? new WeakReference<IInputElement>(btn)
+                : null;
+
+            if (!IsInsideFocusableInput(src))
+            {
+                FocusWindowRoot();
+            }
         }
     }
 

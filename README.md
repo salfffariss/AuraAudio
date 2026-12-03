@@ -1,4 +1,4 @@
-# AuraAudio (v2.1.1)
+# AuraAudio (v2.1.2)
 
 Bit-perfect lossless desktop audio player and Nyquist FFT spectral authenticity inspector for Windows 10 and 11, built with .NET 9 and WPF in a strict pure-monochrome design system with an artwork-derived immersive playback backdrop.
 
@@ -15,8 +15,8 @@ Bit-perfect lossless desktop audio player and Nyquist FFT spectral authenticity 
 ## Requirements & Installation
 
 - **Operating System:** Windows 10 (build 19041+) or Windows 11, **64-bit (`win-x64`)**. No separate .NET runtime installation is required.
-- **Windows Setup Wizard (Recommended):** Download `AuraAudio-v2.1.1-Setup-win-x64.exe` from the Releases page and run the installer. Installs per-user by default (`%LocalAppData%\Programs\AuraAudio`, no UAC prompt) with optional all-users install (`C:\Program Files\AuraAudio`), Start Menu & Desktop shortcuts, Windows Installed Apps registration, `Win+R` -> `auraaudio` support, and clean in-place upgrades preserving `%LocalAppData%\AuraAudio\library.db`.
-- **Portable Standalone ZIP:** Download `AuraAudio-v2.1.1-win-x64-standalone.zip`, extract it to any folder, and run `AuraAudio.exe`. User library, thumbnails, and logs are stored under `%LocalAppData%\AuraAudio\`.
+- **Windows Setup Wizard (Recommended):** Download `AuraAudio-v2.1.2-Setup-win-x64.exe` from the Releases page and run the installer. Installs per-user by default (`%LocalAppData%\Programs\AuraAudio`, no UAC prompt) with optional all-users install (`C:\Program Files\AuraAudio`), Start Menu & Desktop shortcuts, Windows Installed Apps registration, `Win+R` -> `auraaudio` support, and clean in-place upgrades preserving `%LocalAppData%\AuraAudio\library.db`.
+- **Portable Standalone ZIP:** Download `AuraAudio-v2.1.2-win-x64-standalone.zip`, extract it to any folder, and run `AuraAudio.exe`. User library, thumbnails, and logs are stored under `%LocalAppData%\AuraAudio\`.
 - **Audio Hardware:** Any Windows audio endpoint (WASAPI Exclusive DAC recommended; automatic WASAPI Shared fallback supported).
 
 ## Build & Test From Source
@@ -66,11 +66,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/release/build_release.
   - Window-position sensitivity: on tracks `>= 10 s`, shifting the main FFT window by `0.10–0.50 s` produced a `22%` any-perturbation verdict flip rate on the DEV benchmark set (`21/22` flips on tracks `>= 10 s`; `2.6%` on `< 10 s` short clips).
   - 1-bit DSD files report `Inconclusive` with a representative curve (`IsSyntheticSpectrum = true`).
 - **UI & Display:** `App.xaml` defaults to `Strings.id.xaml` until English is selected in `Settings > General`; secondary detail views render in outer `ScrollViewer`s while primary lists are virtualized; 32-bit integer PCM streams currently display a `32-bit float` format badge; the Full-Screen and Mini-Player backdrop is intentionally conservative behind text and controls to preserve WCAG contrast across all cover types.
-- See [docs/releases/v2.1.1.md](docs/releases/v2.1.1.md) for v2.1.1 interlude-gap fixes and Enhanced LRC support, [docs/releases/v2.1.0.md](docs/releases/v2.1.0.md) for v2.1.0 lyrics & backdrop measurements, [docs/releases/v2.0.3.md](docs/releases/v2.0.3.md) for installer/storage details, and [docs/releases/v2.0.2.md](docs/releases/v2.0.2.md) for the full FLAC/forensic benchmark tables.
+- See [docs/releases/v2.1.2.md](docs/releases/v2.1.2.md) for v2.1.2 direct-seek and UI/UX polish updates, [docs/releases/v2.1.1.md](docs/releases/v2.1.1.md) for v2.1.1 interlude-gap fixes and Enhanced LRC support, [docs/releases/v2.1.0.md](docs/releases/v2.1.0.md) for v2.1.0 lyrics & backdrop measurements, [docs/releases/v2.0.3.md](docs/releases/v2.0.3.md) for installer/storage details, and [docs/releases/v2.0.2.md](docs/releases/v2.0.2.md) for the full FLAC/forensic benchmark tables.
 
 ## Documentation & License
 
-- Release Notes: [docs/releases/v2.1.1.md](docs/releases/v2.1.1.md) (previous: [docs/releases/v2.1.0.md](docs/releases/v2.1.0.md), [docs/releases/v2.0.3.md](docs/releases/v2.0.3.md), [docs/releases/v2.0.2.md](docs/releases/v2.0.2.md), [docs/releases/v2.0.1.md](docs/releases/v2.0.1.md), [docs/releases/v2.0.0.md](docs/releases/v2.0.0.md))
+- Release Notes: [docs/releases/v2.1.2.md](docs/releases/v2.1.2.md) (previous: [docs/releases/v2.1.1.md](docs/releases/v2.1.1.md), [docs/releases/v2.1.0.md](docs/releases/v2.1.0.md), [docs/releases/v2.0.3.md](docs/releases/v2.0.3.md), [docs/releases/v2.0.2.md](docs/releases/v2.0.2.md), [docs/releases/v2.0.1.md](docs/releases/v2.0.1.md), [docs/releases/v2.0.0.md](docs/releases/v2.0.0.md))
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Forensic Audio Authenticity Methodology (ID): [docs/METODE_ANALISIS_KEASLIAN_AUDIO.md](docs/METODE_ANALISIS_KEASLIAN_AUDIO.md)
 - Third-Party Notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

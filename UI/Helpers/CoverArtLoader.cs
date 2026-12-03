@@ -160,13 +160,20 @@ public static class CoverArtLoader
             catch { }
         }
 
-        // 4. Fallback ke ukuran Grid (300px) jika ukuran Large (600px) belum dapat dibuat dari file asli
-        if (size == ThumbnailSize.Large)
+        // 4. Fallback ke ukuran lebih kecil yang tersedia di cache disk
+        ThumbnailSize[] fallbacks = size switch
         {
-            string fallbackGridPath = Path.Combine(CacheDir, $"{coverCacheKey}_{(int)ThumbnailSize.Grid}.jpg");
-            if (File.Exists(fallbackGridPath))
+            ThumbnailSize.Large => [ThumbnailSize.Grid, ThumbnailSize.Mini],
+            ThumbnailSize.Grid => [ThumbnailSize.Mini],
+            _ => [ThumbnailSize.Grid]
+        };
+
+        foreach (var fallbackSize in fallbacks)
+        {
+            string fallbackPath = Path.Combine(CacheDir, $"{coverCacheKey}_{(int)fallbackSize}.jpg");
+            if (File.Exists(fallbackPath))
             {
-                var fallbackLoaded = LoadBitmapFromFile(fallbackGridPath, ThumbnailSize.Grid);
+                var fallbackLoaded = LoadBitmapFromFile(fallbackPath, fallbackSize);
                 if (fallbackLoaded != null)
                 {
                     _memoryImageCache[cacheKey] = fallbackLoaded;

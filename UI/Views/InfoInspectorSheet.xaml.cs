@@ -45,10 +45,23 @@ public partial class InfoInspectorSheet : UserControl
             fromY: 14.0,
             dampingRatio: 1.0,
             response: 0.24);
+
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (IsVisible)
+            {
+                CloseSheetBtn.Focus();
+            }
+        });
     }
 
     public void PlayCloseAnimation(Action onComplete)
     {
+        SpringAnimator.Cancel(SheetScrim, "opacity");
+        SpringAnimator.Cancel(SheetCard, "opacity");
+        SpringAnimator.Cancel(SheetCard, "scale");
+        SpringAnimator.Cancel(SheetCard, "translateY");
+
         SpringAnimator.SpringOpacity(SheetScrim, 0.0, response: 0.14);
         SpringAnimator.AnimateSpatialCollapse(
             SheetCard,

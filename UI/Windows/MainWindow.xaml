@@ -5,7 +5,7 @@
         xmlns:controls="clr-namespace:AuraAudio.UI.Controls"
         xmlns:helpers="clr-namespace:AuraAudio.UI.Helpers"
         xmlns:views="clr-namespace:AuraAudio.UI.Views"
-        Title="AuraAudio v2.1.1"
+        Title="AuraAudio v2.1.2"
         Width="1280"
         Height="800"
         MinWidth="960"
@@ -793,7 +793,14 @@
                     Margin="{StaticResource Margin.DockCapsule}"
                     CornerRadius="{StaticResource Radius.DockCapsule}"
                     Background="{StaticResource Brush.DockSurface}">
-                <Grid Margin="10,0">
+                <Grid>
+                    <!-- Soft inset 1px top-edge highlight only (no full outline) -->
+                    <Border CornerRadius="{StaticResource Radius.DockCapsule}"
+                            BorderBrush="{StaticResource Brush.Overlay.DockTopHighlight}"
+                            BorderThickness="0,1,0,0"
+                            IsHitTestVisible="False"
+                            SnapsToDevicePixels="True" />
+                    <Grid Margin="10,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
@@ -1199,6 +1206,7 @@
                                   Data="M1,5 L1,1 L5,1 M9,1 L13,1 L13,5 M13,9 L13,13 L9,13 M5,13 L1,13 L1,9" />
                         </Button>
                     </StackPanel>
+                    </Grid>
                 </Grid>
             </Border>
         </Grid>

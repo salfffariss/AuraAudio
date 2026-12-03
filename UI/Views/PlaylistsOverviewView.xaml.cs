@@ -115,6 +115,27 @@ public partial class PlaylistsOverviewView : UserControl
         }
     }
 
+    private void PlaylistTile_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (sender is not FrameworkElement tile) return;
+
+        if ((e.Key == Key.Apps || (e.Key == Key.F10 && Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))) &&
+            AuraAudio.UI.Helpers.FluidBehaviors.OpenRowContextMenu(tile))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if ((e.Key == Key.Enter || (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.None)) &&
+            !IsInsideButton(e.OriginalSource as DependencyObject) &&
+            tile.DataContext is PlaylistOverviewItem item &&
+            DataContext is MainViewModel vm)
+        {
+            vm.OpenPlaylistCommand.Execute(item);
+            e.Handled = true;
+        }
+    }
+
     private void PlaylistTile_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
         if (IsInsideButton(e.OriginalSource as DependencyObject)) return;

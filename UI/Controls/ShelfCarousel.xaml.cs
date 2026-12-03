@@ -159,7 +159,10 @@ public partial class ShelfCarousel : UserControl
         // Hold Shift to scroll horizontally; normal vertical wheel bubbles cleanly to parent page ScrollViewer
         if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift)
         {
-            ShelfScroll.ScrollToHorizontalOffset(ShelfScroll.HorizontalOffset - e.Delta);
+            SpringAnimator.Cancel(ShelfScroll, "shelfScrollX");
+            _isSpringScrolling = false;
+            ShelfScroll.ScrollToHorizontalOffset(Math.Clamp(ShelfScroll.HorizontalOffset - e.Delta, 0.0, ShelfScroll.ScrollableWidth));
+            _scrollTargetOffset = ShelfScroll.HorizontalOffset;
             e.Handled = true;
             return;
         }

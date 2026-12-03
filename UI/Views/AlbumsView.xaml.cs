@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using AuraAudio.Core.Models;
+using AuraAudio.UI.Helpers;
 using AuraAudio.UI.ViewModels;
 
 namespace AuraAudio.UI.Views;
@@ -82,6 +83,74 @@ public partial class AlbumsView : UserControl
         }
     }
 
+    private void AlbumTile_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (sender is not FrameworkElement tile) return;
+
+        if ((e.Key == Key.Apps || (e.Key == Key.F10 && Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))) &&
+            FluidBehaviors.OpenRowContextMenu(tile))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if ((e.Key == Key.Enter || (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.None)) &&
+            !FluidBehaviors.IsInsideButton(e.OriginalSource as DependencyObject) &&
+            tile.DataContext is Album album &&
+            DataContext is MainViewModel vm)
+        {
+            vm.OpenAlbumDetailCommand.Execute(album);
+            e.Handled = true;
+        }
+    }
+
+    private void AlbumTile_OverlayShow(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement tile) return;
+        var overlay = FindHoverOverlay(tile);
+        if (overlay == null) return;
+
+        overlay.Visibility = Visibility.Visible;
+        SpringAnimator.SpringOpacity(overlay, 1.0, response: 0.14);
+    }
+
+    private void AlbumTile_OverlayHide(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement tile) return;
+        if (tile.IsMouseOver || tile.IsKeyboardFocusWithin) return;
+
+        var overlay = FindHoverOverlay(tile);
+        if (overlay == null) return;
+
+        SpringAnimator.SpringOpacity(
+            overlay,
+            0.0,
+            response: 0.12,
+            onComplete: () =>
+            {
+                if (!tile.IsMouseOver && !tile.IsKeyboardFocusWithin)
+                {
+                    overlay.Visibility = Visibility.Collapsed;
+                }
+            });
+    }
+
+    private static Border? FindHoverOverlay(DependencyObject root)
+    {
+        int count = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is Border b && b.Name == "HoverOverlay")
+            {
+                return b;
+            }
+            var nested = FindHoverOverlay(child);
+            if (nested != null) return nested;
+        }
+        return null;
+    }
+
     private static bool IsInsideButton(DependencyObject? source) =>
-        AuraAudio.UI.Helpers.TreeNavigationHelper.FindAncestor<ButtonBase>(source) != null;
+        FluidBehaviors.IsInsideButton(source);
 }

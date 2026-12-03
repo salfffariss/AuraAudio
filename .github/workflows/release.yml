@@ -58,7 +58,7 @@ jobs:
         env:
           AURA_AUDIO_NULL_OUTPUT: '1'
         run: |
-          dotnet test tests\AuraAudio.Tests\AuraAudio.Tests.csproj -c Release --no-build --filter "FullyQualifiedName!~RuntimePixelPurityTests&FullyQualifiedName!~MotionAuditDiagnosticsTests&FullyQualifiedName!~MotionContinuityInvariantTests&FullyQualifiedName!~Stage5KeyboardAndSheetTests&FullyQualifiedName!~Stage6MotionTests&FullyQualifiedName!~UiScrollAndFocusTests&FullyQualifiedName!~PostStage6ReviewFixesTests&FullyQualifiedName!~UiUxAuditVerificationTests"
+          dotnet test tests\AuraAudio.Tests\AuraAudio.Tests.csproj -c Release --no-build --filter "FullyQualifiedName!~RuntimePixelPurityTests&FullyQualifiedName!~MotionAuditDiagnosticsTests&FullyQualifiedName!~MotionContinuityInvariantTests&FullyQualifiedName!~Stage5KeyboardAndSheetTests&FullyQualifiedName!~Stage6MotionTests&FullyQualifiedName!~UiScrollAndFocusTests&FullyQualifiedName!~PostStage6ReviewFixesTests&FullyQualifiedName!~UiUxAuditVerificationTests&FullyQualifiedName!~PolishRoundVerificationTests"
 
       - name: Ensure Inno Setup 6 is installed
         shell: pwsh

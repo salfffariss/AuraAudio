@@ -4,6 +4,39 @@ All notable changes to AuraAudio are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.2] - 2026-12-03
+
+### Added
+- **Spectrum hover crosshair readout & plain-language forensic verdict (`SpekSpectrumControl.cs`, `AudioIntegrityReport.cs`, `InspectorView.xaml`, `InfoInspectorSheet.xaml`):**
+  - Added interactive pure-monochrome hover crosshair (`kHz · dBFS` pill clamped inside plot bounds, plus curve dot) on `SpekSpectrumControl`, along with clearer `10.5 pt` axis typography and vertical staggering to prevent `CD Limit` / `Cutoff` label collisions.
+  - Added localized `PlainLanguageSummary` (EN/ID across all 11 verdicts) directly above the technical forensic explanation in both Audio Inspector and Get Info's Authenticity tab.
+- **2x2 playlist cover mosaics & created/duration metadata (`MainViewModel.cs`, `Playlist.cs`, `PlaylistsOverviewView.xaml(.cs)`, `PlaylistDetailView.xaml(.cs)`):**
+  - Renders a rounded 2x2 artwork mosaic whenever a playlist contains 4 or more distinct album covers, with a crisp single-cover/placeholder fallback for 0–3 covers (using `<Image>` + `OpacityMask` on hero headers so cover art always repaints cleanly).
+  - Displays localized track count, total duration (`LocalizationManager.FormatDurationSummary`), and `Created` / `Dibuat` date labels across both overview cards and playlist detail headers.
+- **Polish verification test suite (`tests/AuraAudio.Tests/PolishRoundVerificationTests.cs`):** Added automated WPF STA verification for Floating Dock top highlight, dynamic `#` row indices on sort/filter, non-truncating `960x640` format badges, `HI-RES` corner badge contrast (`> 11:1`), small-artist card width & button visibility, 4-cover playlist mosaic vs fallback, EN/ID localized decimal consistency, Get Info rapid open/close & `Esc` focus return, Mini-Player `32x32` targets, wide Full-Screen split-lyrics layout width (`>= 560 px`), and `SyncedLyricsViewport` edge-reverse velocity damping.
+
+### Fixed
+- **Direct click-to-seek 2x jump across all playback scrubbers (`UI/Styles/Controls.xaml`, `UI/Helpers/FluidBehaviors.cs`, `MainWindow.xaml.cs`, `FullScreenPlayerView.xaml.cs`, `MiniPlayerWindow.xaml.cs`, `Stage6MotionTests.cs`):**
+  - Disabled WPF's `IsMoveToPointEnabled` and `RepeatButton` `LargeChange` hit-testing on all four playback scrubbers (`DockScrubber`, `FullScreenScrubber`, `CompactScrubber`, `AlbumScrubber`) so `FluidBehaviors.EnableDirectScrub` computes the exact 1:1 pointer position once without double-jumping `2x` past the clicked target when clicking directly on the track (both in Normal and Maximized windows, Full-Screen, and Mini-Player).
+- **Mixed decimal separators across UI surfaces (`LocalizationManager.cs`, `AudioStreamSpec.cs`, `AudioIntegrityReport.cs`, `TrackExtendedDetails.cs`, `HardwareConfigViewModel.cs`, `SettingsViewModel.cs`, `MainViewModel.cs`, `Strings.id.xaml`):**
+  - Unified all numeric & date formatting (sample rates, bitrates, LSB percentages/entropy, Nyquist/cutoff Hz, hardware native rates, scan metrics, file sizes, and playlist dates) onto `LocalizationManager.ActiveCulture` (`en-US` dot decimals vs `id-ID` comma decimals), eliminating mixed `"44,1"` / `"44.1"` strings and updating `ArtistStatsSummary` / `ArtistAlbumGroup.SummaryText` in-place on language switches without tearing down visual containers.
+- **Full-Screen split-lyrics wide layout & narrow-column wrap (`FullScreenPlayerView.xaml`, `FullScreenPlayerView.xaml.cs`):**
+  - Adapted `LyricsStageHost.MaxWidth` (`560–760 px`) and `ColMiddleGap` (`36–64 px`) while keeping `HorizontalAlignment="Stretch"` so long lyric lines render across the full right stage without collapsing or mid-word wrapping while preserving `>= 4.5:1` backdrop contrast across all 10 test covers.
+- **Scroll edge-reversal lag & modal/view focus preservation (`ShelfCarousel.xaml.cs`, `SyncedLyricsViewport.cs`, `MainWindow.xaml.cs`, `InfoInspectorSheet.xaml.cs`):**
+  - Cancelled active `ShelfCarousel` springs on Shift+Wheel and reset opposing `_scrollVelocity` / `_targetScrollY` on `SyncedLyricsViewport` wheel reversal so reversing off a scroll edge responds immediately.
+  - Cleared stranded focus on hidden views during navigation, cancelled in-flight open/close springs on rapid `InfoInspectorSheet` toggles, and restored focus to both keyboard- and mouse-activated triggers on `Esc` without leaving stuck focus rings on ordinary clicks.
+
+### Changed
+- **Shell & Library polish (`NeutralTokens.xaml`, `MainWindow.xaml`, `SongsView.xaml(.cs)`, `AlbumsView.xaml(.cs)`, `ArtistsView.xaml`, `PlaylistDetailView.xaml`, `InfoInspectorSheet.xaml`, `MiniPlayerWindow.xaml`, `CoverArtLoader.cs`):**
+  - Added a subtle `1 px` inset top-edge highlight (`Brush.Overlay.DockTopHighlight`) on `FloatingDockCapsule` while keeping outer `BorderThickness="0"`.
+  - Switched `SongsView` and `PlaylistDetailView` `#` columns to dynamic 1-based list order (`FluidBehaviors.EnableAutoRowIndex`, preserving metadata `TrackNumber` in `AlbumDetailView`), prevented `FORMAT` badge truncation at `960 px` minimum width, clarified sort headers & active-track highlights, and added full keyboard parity (`Enter`/`Space`/`Apps`/`Shift+F10` + `IsKeyboardFocusWithin` hover controls).
+  - Moved the `AlbumsView` `HI-RES` pill to the cover's top-right corner over a high-contrast monochrome scrim (`Brush.Overlay.ArtworkBadgeBg`, `> 11:1` on pure white and dark covers), with `120–140 ms` spring hover/focus overlay reveal and zero card shift.
+  - Capped `ArtistsView` right-pane width (`MaxWidth="920"`), wrapped album groups in `Brush.Surface` cards with total duration, fixed circular artist portrait repainting, and upgraded **Open Artist Page** to a prominent `Style.Button.Secondary` button (`Aura.Artists.OpenFullPage`).
+  - Visually separated **Delete** (`Aura.PlaylistDetail.Delete`) from **Rename** and **Export M3U** on `PlaylistDetailView` while keeping the confirmation prompt.
+  - Added a concise header summary (`Duration · Format · Year`) and grouped metadata into `Track & Credits` and `File & Location` cards inside `InfoInspectorSheet`.
+  - Enlarged Mini-Player icon controls (`Mute`, `Prev`, `Next`, `LyricsTray`, `QueueTray`, `ToggleMode`, `Return`) to `32x32` DIP with a higher-contrast top-right chrome capsule and mode-aware toggle icon/tooltip.
+- **Version, CI & installer metadata (`AuraAudio.csproj`, `MainWindow.xaml`, `MiniPlayerWindow.xaml`, `SettingsViewModel.cs`, `installer/AuraAudio.iss`, `RuntimePixelPurityTests.cs`, `.github/workflows/release.yml`):** Updated version metadata to `2.1.2` (preserving Inno Setup `AppId` for seamless in-place upgrades over `v2.0.3`, `v2.1.0`, and `v2.1.1`) and added `PolishRoundVerificationTests` to the headless CI exclusion filter.
+
 ## [2.1.1] - 2026-11-22
 
 > **Pre-release bugfix & Enhanced LRC update** built on `v2.1.0` (`v2.1.0` remains published as an earlier pre-release).

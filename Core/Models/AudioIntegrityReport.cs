@@ -117,6 +117,64 @@ public record AudioIntegrityReport
     private static bool IsEnglish =>
         string.Equals(AuraAudio.UI.Helpers.LocalizationManager.CurrentLanguage, "en", StringComparison.OrdinalIgnoreCase);
 
+    private static CultureInfo ActiveCulture => AuraAudio.UI.Helpers.LocalizationManager.ActiveCulture;
+
+    private static string F1(double v) => v.ToString("0.0", ActiveCulture);
+    private static string F2(double v) => v.ToString("0.00", ActiveCulture);
+    private static string N0(double v) => v.ToString("N0", ActiveCulture);
+
+    public string FormattedNyquistHz => $"{N0(NyquistLimitHz)} Hz";
+    public string FormattedCutoffHz => $"{N0(DetectedCutoffHz)} Hz";
+    public string FormattedLsbActivity => $"{F1(LsbActivityPercentage)}%";
+    public string FormattedLsbEntropy => $"{F2(LsbEntropy)} / 8 bit";
+
+    /// <summary>
+    /// Ringkasan hasil dalam bahasa sehari-hari yang mudah dipahami pengguna awam (ID/EN).
+    /// </summary>
+    public string PlainLanguageSummary
+    {
+        get
+        {
+            bool en = IsEnglish;
+            return Verdict switch
+            {
+                AuthenticityVerdict.VerifiedLossless => en
+                    ? "Your audio file uses its full frequency range and looks like a genuine lossless release."
+                    : "Audio ini mengisi seluruh rentang frekuensinya secara alami dan terlihat seperti rilisan lossless asli.",
+                AuthenticityVerdict.AcousticNaturalRollOff => en
+                    ? "Natural acoustic instruments fade softly at high frequencies, matching an authentic studio recording."
+                    : "Instrumen akustiknya melandai lembut di frekuensi tinggi, sesuai karakter rekaman studio asli.",
+                AuthenticityVerdict.HybridMaster => en
+                    ? "Studio elements from 44.1 kHz and high-frequency instruments are mixed together on purpose in production."
+                    : "Elemen studio 44,1 kHz dan instrumen frekuensi tinggi memang dipadukan sejak proses mixing.",
+                AuthenticityVerdict.UpscaledFromCd => en
+                    ? "This file is saved in a Hi-Res container, but the actual audio stops at CD quality (22.05 kHz)."
+                    : "Berkas ini memakai wadah Hi-Res, tetapi suara aslinya hanya setara kualitas CD (22,05 kHz).",
+                AuthenticityVerdict.UpscaledHiRes => en
+                    ? "The file claims a higher sample rate, yet real sound ends at a lower studio ceiling."
+                    : "Berkas memakai angka sample rate tinggi, namun suara nyatanya berhenti di batas master yang lebih rendah.",
+                AuthenticityVerdict.Dithered16BitUpscale => en
+                    ? "This 24-bit file only adds 16-bit dither noise floor, so its dynamic detail matches 16-bit audio."
+                    : "Berkas 24-bit ini hanya berisi lantai noise dither 16-bit, sehingga detail dinamikanya setara audio 16-bit.",
+                AuthenticityVerdict.ZeroPadded24Bit => en
+                    ? "The extra 8 bits in this 24-bit file are empty zeros, meaning the audio inside is 16-bit."
+                    : "8 bit terbawah di berkas 24-bit ini kosong bernilai nol, jadi isi suaranya adalah 16-bit.",
+                AuthenticityVerdict.SuspectedUpscaledLossy => en
+                    ? "A sharp high-frequency shelf strongly suggests this lossless file was converted from an MP3 or AAC source."
+                    : "Potongan tajam di frekuensi tinggi menandakan berkas lossless ini berasal dari konversi MP3 atau AAC.",
+                AuthenticityVerdict.StandardLossy => en
+                    ? "Standard compressed audio file optimized for small storage size rather than lossless archival quality."
+                    : "Berkas audio terkompresi standar yang dirancang untuk ukuran ringkas, bukan arsip lossless.",
+                AuthenticityVerdict.Inconclusive => en
+                    ? "Spectral evidence is mixed in the transition band; check the curve visually or inspect another section."
+                    : "Bukti spektrum di zona transisi belum seragam; periksa grafik secara visual atau uji lagu pembanding.",
+                _ => en
+                    ? "Click Analyze Current Track or open a file to check its frequency ceiling and bit depth."
+                    : "Klik Analisis Lagu Saat Ini atau buka berkas untuk memeriksa batas frekuensi dan kedalaman bit."
+            };
+        }
+    }
+
     /// <summary>
     /// Kategori status untuk memilih ikon status dan warna semantik tanpa bergantung warna semata.
     /// </summary>
@@ -156,8 +214,8 @@ public record AudioIntegrityReport
                     ? "Genuine Hi-Res (Hybrid Studio Mix)"
                     : "Hi-Res Asli (Produksi Studio Campuran)",
                 AuthenticityVerdict.UpscaledFromCd => en
-                    ? "Upscaled from CD (44.1 kHz)"
-                    : "Upscale dari Kualitas CD (44.1 kHz)",
+                    ? $"Upscaled from CD ({F1(44.1)} kHz)"
+                    : $"Upscale dari Kualitas CD ({F1(44.1)} kHz)",
                 AuthenticityVerdict.UpscaledHiRes => en
                     ? "Upscaled Hi-Res (Lower Source Rate)"
                     : "Upscale Hi-Res (Rate Sumber Lebih Rendah)",
@@ -225,7 +283,19 @@ public record AudioIntegrityReport
     /// <summary>
     /// Penjelasan hasil analisis dalam bahasa yang mudah dipahami (mengikuti pilihan bahasa UI ID/EN).
     /// </summary>
-    public string LocalizedExplanation => IsEnglish ? BuildEnglishExplanation() : Explanation;
+    public string LocalizedExplanation => IsEnglish
+        ? BuildEnglishExplanation()
+        : NormalizeExplanationNumbers(Explanation, isEnglish: false);
+
+    private static string NormalizeExplanationNumbers(string text, bool isEnglish)
+    {
+        if (string.IsNullOrEmpty(text)) return string.Empty;
+        // Ensure every decimal separator in technical readouts matches ActiveCulture ('.' for EN, ',' for ID)
+        return System.Text.RegularExpressions.Regex.Replace(
+            text,
+            @"(?<=\d)[.,](?=\d)",
+            isEnglish ? "." : ",");
+    }
 
     // 4 Properti Kartu Ringkasan Spesifikasi Ramah Pengguna (2x2 Grid)
     public string SpecContainerValue
@@ -277,11 +347,11 @@ public record AudioIntegrityReport
             bool en = IsEnglish;
             if (SourceSpec.IsDsd)
             {
-                string mhz = (SourceSpec.SampleRateHz / 1_000_000.0).ToString("0.00", CultureInfo.InvariantCulture);
+                string mhz = F2(SourceSpec.SampleRateHz / 1_000_000.0);
                 return $"{mhz} MHz (1-bit DSD)";
             }
             string srText = AudioStreamSpec.FormatSampleRateKhz(SourceSpec.SampleRateHz);
-            string maxKhz = (NyquistLimitHz / 1000.0).ToString("0.00", CultureInfo.InvariantCulture);
+            string maxKhz = F2(NyquistLimitHz / 1000.0);
             return en
                 ? $"{srText} (Max {maxKhz} kHz)"
                 : $"{srText} (Maks {maxKhz} kHz)";
@@ -304,33 +374,39 @@ public record AudioIntegrityReport
             double reachKhz = reachHz / 1000.0;
             double nyqKhz = NyquistLimitHz / 1000.0;
             double cutKhz = DetectedCutoffHz / 1000.0;
+            string srcKhzStr = F1(SourceSpec.SampleRateHz / 1000.0);
+            string reachStr = F1(reachKhz);
+            string nyqStr = F1(nyqKhz);
+            string cutStr = F1(cutKhz);
+            string cdStr = F1(44.1);
+            string cdNyqStr = F2(22.05);
 
             return Verdict switch
             {
                 AuthenticityVerdict.AcousticNaturalRollOff => en
-                    ? $"Harmonics reach ~{reachKhz:F1} kHz and taper smoothly with no artificial lowpass brickwall."
-                    : $"Harmonik lagu mencapai ~{reachKhz:F1} kHz lalu melandai halus secara alami tanpa potongan filter.",
+                    ? $"Harmonics reach ~{reachStr} kHz and taper smoothly with no artificial lowpass brickwall."
+                    : $"Harmonik lagu mencapai ~{reachStr} kHz lalu melandai halus secara alami tanpa potongan filter.",
                 AuthenticityVerdict.VerifiedLossless => en
-                    ? $"Audio energy extends naturally up to ~{nyqKhz:F1} kHz across the full file bandwidth."
-                    : $"Energi suara terisi penuh dan alami mendekati batas kapasitas file (~{nyqKhz:F1} kHz).",
+                    ? $"Audio energy extends naturally up to ~{nyqStr} kHz across the full file bandwidth."
+                    : $"Energi suara terisi penuh dan alami mendekati batas kapasitas file (~{nyqStr} kHz).",
                 AuthenticityVerdict.HybridMaster => en
-                    ? $"Contains both 44.1 kHz sample elements and genuine studio overtones above 35 kHz."
-                    : $"Gabungan instrumen sample 44.1 kHz dan detail studio asli yang menembus di atas 35 kHz.",
+                    ? $"Contains both {cdStr} kHz sample elements and genuine studio overtones above 35 kHz."
+                    : $"Gabungan instrumen sample {cdStr} kHz dan detail studio asli yang menembus di atas 35 kHz.",
                 AuthenticityVerdict.UpscaledFromCd => en
-                    ? $"File claims {SourceSpec.SampleRateHz / 1000.0:F1} kHz, but real audio stops at the 22.05 kHz CD limit."
-                    : $"Wadah {SourceSpec.SampleRateHz / 1000.0:F1} kHz, tetapi isi suara berhenti di batas CD 22.05 kHz.",
+                    ? $"File claims {srcKhzStr} kHz, but real audio stops at the {cdNyqStr} kHz CD limit."
+                    : $"Wadah {srcKhzStr} kHz, tetapi isi suara berhenti di batas CD {cdNyqStr} kHz.",
                 AuthenticityVerdict.UpscaledHiRes => en
-                    ? $"File claims {SourceSpec.SampleRateHz / 1000.0:F1} kHz, but real audio stops at the ~{cutKhz:F1} kHz limit of a lower-rate master."
-                    : $"Wadah {SourceSpec.SampleRateHz / 1000.0:F1} kHz, tetapi isi suara berhenti di batas ~{cutKhz:F1} kHz dari master ber-rate lebih rendah.",
+                    ? $"File claims {srcKhzStr} kHz, but real audio stops at the ~{cutStr} kHz limit of a lower-rate master."
+                    : $"Wadah {srcKhzStr} kHz, tetapi isi suara berhenti di batas ~{cutStr} kHz dari master ber-rate lebih rendah.",
                 AuthenticityVerdict.SuspectedUpscaledLossy => en
-                    ? $"Sharp frequency cutoff at ~{cutKhz:F1} kHz (typical MP3/AAC encoding limit)."
-                    : $"Suara terpotong tajam di ~{cutKhz:F1} kHz (ciri khas hasil kompresi MP3/AAC).",
+                    ? $"Sharp frequency cutoff at ~{cutStr} kHz (typical MP3/AAC encoding limit)."
+                    : $"Suara terpotong tajam di ~{cutStr} kHz (ciri khas hasil kompresi MP3/AAC).",
                 AuthenticityVerdict.StandardLossy => en
-                    ? $"Audible energy extends up to ~{cutKhz:F1} kHz depending on bitrate."
-                    : $"Jangkauan suara tersisa hingga ~{cutKhz:F1} kHz sesuai bitrate kompresi.",
+                    ? $"Audible energy extends up to ~{cutStr} kHz depending on bitrate."
+                    : $"Jangkauan suara tersisa hingga ~{cutStr} kHz sesuai bitrate kompresi.",
                 _ => en
-                    ? $"Measured spectral drop starts around ~{cutKhz:F1} kHz (upper reach ~{reachKhz:F1} kHz)."
-                    : $"Penurunan energi terlihat di ~{cutKhz:F1} kHz (jangkauan puncak ~{reachKhz:F1} kHz)."
+                    ? $"Measured spectral drop starts around ~{cutStr} kHz (upper reach ~{reachStr} kHz)."
+                    : $"Penurunan energi terlihat di ~{cutStr} kHz (jangkauan puncak ~{reachStr} kHz)."
             };
         }
     }
@@ -360,11 +436,13 @@ public record AudioIntegrityReport
                     ? "Decoded from a lossy source, so higher bit depth adds no original studio detail."
                     : "Berasal dari file lossy yang di-decode ulang; bit tambahan tidak menambah detail asli.";
             }
+            string actStr = F1(LsbActivityPercentage);
+            string entStr = F2(LsbEntropy);
             if (IsZeroPadded || Verdict == AuthenticityVerdict.ZeroPadded24Bit)
             {
                 return en
-                    ? $"Lowest 8 bits are empty ({LsbActivityPercentage:F1}% active, {LsbEntropy:F2}/8 bit entropy); dynamic range is 16-bit."
-                    : $"8 bit terbawah kosong ({LsbActivityPercentage:F1}% aktif, entropi {LsbEntropy:F2}/8 bit); kualitas dinamika setara 16-bit.";
+                    ? $"Lowest 8 bits are empty ({actStr}% active, {entStr}/8 bit entropy); dynamic range is 16-bit."
+                    : $"8 bit terbawah kosong ({actStr}% aktif, entropi {entStr}/8 bit); kualitas dinamika setara 16-bit.";
             }
             if (IsDitherDetected && SourceSpec.BitDepth >= BitDepth.Bit24)
             {
@@ -375,18 +453,18 @@ public record AudioIntegrityReport
             if (SourceSpec.BitDepth == BitDepth.Bit16)
             {
                 return en
-                    ? $"16th bit is active {LsbActivityPercentage:F1}% (entropy {LsbEntropy:F2}/8 bit); standard ~96 dB CD dynamic range."
-                    : $"Bit ke-16 aktif {LsbActivityPercentage:F1}% (entropi {LsbEntropy:F2}/8 bit), rentang dinamis standar CD (~96 dB).";
+                    ? $"16th bit is active {actStr}% (entropy {entStr}/8 bit); standard ~96 dB CD dynamic range."
+                    : $"Bit ke-16 aktif {actStr}% (entropi {entStr}/8 bit), rentang dinamis standar CD (~96 dB).";
             }
             if (IsTrue24Bit)
             {
                 return en
-                    ? $"Lowest 24-bit byte is active {LsbActivityPercentage:F1}% (entropy {LsbEntropy:F2}/8 bit); up to ~144 dB theoretical range."
-                    : $"Bit ke-24 aktif {LsbActivityPercentage:F1}% (entropi {LsbEntropy:F2}/8 bit), data audio studio utuh.";
+                    ? $"Lowest 24-bit byte is active {actStr}% (entropy {entStr}/8 bit); up to ~144 dB theoretical range."
+                    : $"Bit ke-24 aktif {actStr}% (entropi {entStr}/8 bit), data audio studio utuh.";
             }
             return en
-                ? $"Lower-bit activity {LsbActivityPercentage:F1}% (entropy {LsbEntropy:F2}/8 bit)."
-                : $"Aktivitas bit terbawah {LsbActivityPercentage:F1}% (entropi {LsbEntropy:F2}/8 bit).";
+                ? $"Lower-bit activity {actStr}% (entropy {entStr}/8 bit)."
+                : $"Aktivitas bit terbawah {actStr}% (entropi {entStr}/8 bit).";
         }
     }
 
@@ -430,7 +508,7 @@ public record AudioIntegrityReport
                     : $"Mode driver terpilih: {driverLabel}. Putar lagu ini untuk melihat jalur perangkat aktif.";
             }
 
-            string hwFmt = $"{(int)HardwareSpec.BitDepth}-bit / {HardwareSpec.SampleRateHz / 1000.0:F1} kHz";
+            string hwFmt = $"{(int)HardwareSpec.BitDepth}-bit / {F1(HardwareSpec.SampleRateHz / 1000.0)} kHz";
             if (IsBitPerfect)
             {
                 return en
@@ -441,8 +519,8 @@ public record AudioIntegrityReport
             if (IsHardwareExclusive)
             {
                 return en
-                    ? $"Direct hardware output at {hwFmt} (adapted from {SourceSpec.SampleRateHz / 1000.0:F1} kHz source)."
-                    : $"Jalur eksklusif di {hwFmt} (menyesuaikan kemampuan perangkat dari sumber {SourceSpec.SampleRateHz / 1000.0:F1} kHz).";
+                    ? $"Direct hardware output at {hwFmt} (adapted from {F1(SourceSpec.SampleRateHz / 1000.0)} kHz source)."
+                    : $"Jalur eksklusif di {hwFmt} (menyesuaikan kemampuan perangkat dari sumber {F1(SourceSpec.SampleRateHz / 1000.0)} kHz).";
             }
 
             return en
@@ -462,32 +540,39 @@ public record AudioIntegrityReport
         uint reachHz = UpperEnvelopeReachHz ?? DetectedCutoffHz;
         double dropVal = DropAcrossKneeDb ?? 0.0;
         double cliffVal = CliffDropDb ?? 0.0;
+        string nyqStr = F1(NyquistLimitHz / 1000.0);
+        string reachStr = F1(reachHz / 1000.0);
+        string srcStr = F1(SourceSpec.SampleRateHz / 1000.0);
+        string cutStr = F1(DetectedCutoffHz / 1000.0);
+        string cut2Str = F1(DetectedCutoffHz * 2 / 1000.0);
+        string cdStr = F1(44.1);
+        string cdNyqStr = F2(22.05);
 
         return Verdict switch
         {
             AuthenticityVerdict.VerifiedLossless =>
-                $"No lossy cutoff or CD upsampling artifacts detected for {SourceSpec.FormattedBadge}; measured energy extends up to ~{NyquistLimitHz / 1000.0:F1} kHz.{aacOpusCaveat}",
+                $"No lossy cutoff or CD upsampling artifacts detected for {SourceSpec.FormattedBadge}; measured energy extends up to ~{nyqStr} kHz.{aacOpusCaveat}",
             AuthenticityVerdict.AcousticNaturalRollOff =>
-                $"No artificial brickwall filter artifacts detected: harmonics taper smoothly (reach ~{reachHz / 1000.0:F1} kHz), consistent with soft acoustic material.{aacOpusCaveat}",
+                $"No artificial brickwall filter artifacts detected: harmonics taper smoothly (reach ~{reachStr} kHz), consistent with soft acoustic material.{aacOpusCaveat}",
             AuthenticityVerdict.HybridMaster =>
-                $"Spectrum is consistent with a hybrid studio production: 44.1 kHz band-limited elements combined with active ultrasonic energy above 35 kHz.{aacOpusCaveat}",
+                $"Spectrum is consistent with a hybrid studio production: {cdStr} kHz band-limited elements combined with active ultrasonic energy above 35 kHz.{aacOpusCaveat}",
             AuthenticityVerdict.UpscaledFromCd =>
                 (dropVal < 10.0 && cliffVal < 15.0)
-                    ? $"Likely consistent with upsampling from a 44.1 kHz CD master: container is {SourceSpec.SampleRateHz / 1000.0:F1} kHz, with a transition near 22.05 kHz (drop {dropVal:F1} dB)."
-                    : $"Consistent with upsampling from a 44.1 kHz CD master: container is {SourceSpec.SampleRateHz / 1000.0:F1} kHz, but measured energy drops sharply near 22.05 kHz.",
+                    ? $"Likely consistent with upsampling from a {cdStr} kHz CD master: container is {srcStr} kHz, with a transition near {cdNyqStr} kHz (drop {F1(dropVal)} dB)."
+                    : $"Consistent with upsampling from a {cdStr} kHz CD master: container is {srcStr} kHz, but measured energy drops sharply near {cdNyqStr} kHz.",
             AuthenticityVerdict.UpscaledHiRes =>
-                $"Consistent with upsampling from a ~{DetectedCutoffHz * 2 / 1000.0:F1} kHz master: container is {SourceSpec.SampleRateHz / 1000.0:F1} kHz, but measured energy drops sharply near the {DetectedCutoffHz / 1000.0:F1} kHz Nyquist boundary with a silent upper band.",
+                $"Consistent with upsampling from a ~{cut2Str} kHz master: container is {srcStr} kHz, but measured energy drops sharply near the {cutStr} kHz Nyquist boundary with a silent upper band.",
             AuthenticityVerdict.Dithered16BitUpscale =>
-                $"Consistent with an export from a 16-bit TPDF-dithered master: container is 24-bit, while upper bands show a flat 16-bit dither floor ({UltrasonicNoiseFloorDbFS:F1} dBFS).",
+                $"Consistent with an export from a 16-bit TPDF-dithered master: container is 24-bit, while upper bands show a flat 16-bit dither floor ({F1(UltrasonicNoiseFloorDbFS ?? -130.7)} dBFS).",
             AuthenticityVerdict.ZeroPadded24Bit =>
-                $"Consistent with a zero-padded 16-bit source in a 24-bit container: lowest 8 bits are empty ({LsbActivityPercentage:F1}% active, {LsbEntropy:F2}/8 bit entropy).",
+                $"Consistent with a zero-padded 16-bit source in a 24-bit container: lowest 8 bits are empty ({F1(LsbActivityPercentage)}% active, {F2(LsbEntropy)}/8 bit entropy).",
             AuthenticityVerdict.SuspectedUpscaledLossy =>
-                $"Consistent with a lossy transcode (MP3/AAC) or bandwidth-limited source on {SourceSpec.SampleRateHz / 1000.0:F1} kHz container: sharp frequency cutoff detected at ~{DetectedCutoffHz / 1000.0:F1} kHz.",
+                $"Consistent with a lossy transcode (MP3/AAC) or bandwidth-limited source on {srcStr} kHz container: sharp frequency cutoff detected at ~{cutStr} kHz.",
             AuthenticityVerdict.StandardLossy =>
-                $"Standard lossy file ({SourceSpec.Codec}). Measured high-frequency limit is ~{DetectedCutoffHz / 1000.0:F1} kHz from perceptual compression.",
+                $"Standard lossy file ({SourceSpec.Codec}). Measured high-frequency limit is ~{cutStr} kHz from perceptual compression.",
             AuthenticityVerdict.Inconclusive =>
-                $"Inconclusive result on {SourceSpec.SampleRateHz / 1000.0:F1} kHz file: spectral transition around ~{DetectedCutoffHz / 1000.0:F1} kHz or potential resampler imaging requires manual inspection.",
-            _ => Explanation
+                $"Inconclusive result on {srcStr} kHz file: spectral transition around ~{cutStr} kHz or potential resampler imaging requires manual inspection.",
+            _ => NormalizeExplanationNumbers(Explanation, isEnglish: true)
         };
     }
 

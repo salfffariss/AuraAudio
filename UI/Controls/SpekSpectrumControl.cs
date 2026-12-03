@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation.Peers;
+using System.Windows.Input;
 using System.Windows.Media;
 using AuraAudio.Core.Models;
 using AuraAudio.UI.Helpers;
@@ -45,10 +46,42 @@ public class SpekSpectrumControl : FrameworkElement
         DitherDash.Freeze();
     }
 
+    private Point? _hoverPoint;
+
     public SpekSpectrumControl()
     {
         Loaded += (_, _) => LocalizationManager.LanguageChanged += OnLanguageChanged;
         Unloaded += (_, _) => LocalizationManager.LanguageChanged -= OnLanguageChanged;
+    }
+
+    internal void SetHoverPointForTest(Point? point)
+    {
+        _hoverPoint = point;
+        InvalidateVisual();
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        _hoverPoint = e.GetPosition(this);
+        InvalidateVisual();
+    }
+
+    protected override void OnMouseLeave(MouseEventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (_hoverPoint.HasValue)
+        {
+            _hoverPoint = null;
+            InvalidateVisual();
+        }
+    }
+
+    protected override HitTestResult HitTestCore(PointHitTestParameters hitTestParameters)
+    {
+        return new Rect(RenderSize).Contains(hitTestParameters.HitPoint)
+            ? new PointHitTestResult(this, hitTestParameters.HitPoint)
+            : base.HitTestCore(hitTestParameters);
     }
 
     protected override AutomationPeer OnCreateAutomationPeer() => new SpekSpectrumAutomationPeer(this);
@@ -105,6 +138,7 @@ public class SpekSpectrumControl : FrameworkElement
         if (width < 80 || height < 60) return;
 
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        var culture = LocalizationManager.ActiveCulture;
         bool isEn = string.Equals(LocalizationManager.CurrentLanguage, "en", StringComparison.OrdinalIgnoreCase);
 
         Brush bgBrush = ResolveBrush("Brush.SpectrumCanvas");
@@ -114,12 +148,15 @@ public class SpekSpectrumControl : FrameworkElement
         Brush ditherMarkerBrush = ResolveBrush("Brush.Neutral.80");
         Brush peakBrush = ResolveBrush("Brush.Neutral.100");
         Brush fillBrush = ResolveBrush("Brush.Spectrum.Fill");
+        Brush badgeBgBrush = ResolveBrush("Brush.Overlay.ArtworkBadgeBg");
+        if (badgeBgBrush == Brushes.Transparent) badgeBgBrush = bgBrush;
 
         var gridPen = new Pen(gridBrush, 0.8) { DashStyle = GridDash };
         var cdPen = new Pen(cdMarkerBrush, 1.2) { DashStyle = CdLimitDash };
         var cutoffPen = new Pen(peakBrush, 1.6) { DashStyle = CutoffDash };
         var ditherPen = new Pen(ditherMarkerBrush, 1.2) { DashStyle = DitherDash };
         var curvePen = new Pen(peakBrush, 2.0);
+        var crosshairPen = new Pen(cdMarkerBrush, 1.0) { DashStyle = CdLimitDash };
 
         double leftMargin = 54.0;
         double rightMargin = 20.0;
@@ -139,7 +176,7 @@ public class SpekSpectrumControl : FrameworkElement
                 : "Pilih lagu atau buka berkas audio untuk melihat grafik spektrum frekuensi Nyquist.";
             var promptText = new FormattedText(
                 emptyMsg,
-                CultureInfo.InvariantCulture,
+                culture,
                 FlowDirection.LeftToRight,
                 LabelTypeface,
                 12,
@@ -166,11 +203,11 @@ public class SpekSpectrumControl : FrameworkElement
             dc.DrawLine(gridPen, new Point(leftMargin, y), new Point(leftMargin + plotWidth, y));
 
             var dbLabel = new FormattedText(
-                $"{db:F0} dB",
-                CultureInfo.InvariantCulture,
+                string.Create(culture, $"{db:F0} dB"),
+                culture,
                 FlowDirection.LeftToRight,
                 AxisTypeface,
-                9.5,
+                10.5,
                 axisTextBrush,
                 dpi);
 
@@ -185,11 +222,11 @@ public class SpekSpectrumControl : FrameworkElement
             dc.DrawLine(gridPen, new Point(x, topMargin), new Point(x, topMargin + plotHeight));
 
             var fLabel = new FormattedText(
-                $"{f / 1000.0:F0} kHz",
-                CultureInfo.InvariantCulture,
+                string.Create(culture, $"{f / 1000.0:F0} kHz"),
+                culture,
                 FlowDirection.LeftToRight,
                 AxisTypeface,
-                9.5,
+                10.5,
                 axisTextBrush,
                 dpi);
 
@@ -197,45 +234,51 @@ public class SpekSpectrumControl : FrameworkElement
         }
 
         // Reference Marker 1: CD Limit (22.05 kHz) — Neutral.65, 1.2px, short dash {3, 3}
+        double? cdMarkerX = null;
         if (maxFreqHz > 22_050.0)
         {
             double cdX = leftMargin + (22_050.0 / maxFreqHz) * plotWidth;
+            cdMarkerX = cdX;
             dc.DrawLine(cdPen, new Point(cdX, topMargin), new Point(cdX, topMargin + plotHeight));
 
-            string cdText = isEn ? "CD Limit (22.05 kHz)" : "Batas CD (22.05 kHz)";
+            string cdNum = (22.05).ToString("F2", culture);
+            string cdText = isEn ? $"CD Limit ({cdNum} kHz)" : $"Batas CD ({cdNum} kHz)";
             var cdLabel = new FormattedText(
                 cdText,
-                CultureInfo.InvariantCulture,
+                culture,
                 FlowDirection.LeftToRight,
                 LabelTypeface,
-                9.5,
+                10.5,
                 cdMarkerBrush,
                 dpi);
 
             dc.DrawText(cdLabel, new Point(Math.Min(cdX + 6, width - rightMargin - cdLabel.Width - 6), topMargin + 6));
         }
 
-        // Reference Marker 2: Measured Cutoff — Neutral.100, 1.6px, long dash {8, 3} + Bold label
+        // Reference Marker 2: Measured Cutoff — Neutral.100, 1.6px, long dash {8, 3} + Bold label (staggered to avoid CD Limit collision)
         if (Report.DetectedCutoffHz > 0 &&
             Report.DetectedCutoffHz < Report.NyquistLimitHz - 250 &&
             Report.DetectedCutoffHz <= maxFreqHz)
         {
             double cutoffX = leftMargin + (Report.DetectedCutoffHz / maxFreqHz) * plotWidth;
-            dc.DrawLine(cutoffPen, new Point(cutoffX, topMargin + 20), new Point(cutoffX, topMargin + plotHeight));
+            bool closeToCd = cdMarkerX.HasValue && Math.Abs(cutoffX - cdMarkerX.Value) < 130.0;
+            double labelY = closeToCd ? topMargin + 30.0 : topMargin + 16.0;
+            dc.DrawLine(cutoffPen, new Point(cutoffX, labelY), new Point(cutoffX, topMargin + plotHeight));
 
             string cutPrefix = isEn ? "Cutoff" : "Titik Potong";
+            string cutKhz = (Report.DetectedCutoffHz / 1000.0).ToString("F1", culture);
             var cutoffLabel = new FormattedText(
-                $"{cutPrefix}: {Report.DetectedCutoffHz / 1000.0:F1} kHz",
-                CultureInfo.InvariantCulture,
+                $"{cutPrefix}: {cutKhz} kHz",
+                culture,
                 FlowDirection.LeftToRight,
                 BoldLabelTypeface,
-                9.5,
+                10.5,
                 peakBrush,
                 dpi);
 
             double labelX = cutoffX - cutoffLabel.Width - 6;
             if (labelX < leftMargin + 4) labelX = cutoffX + 6;
-            dc.DrawText(cutoffLabel, new Point(labelX, topMargin + 22));
+            dc.DrawText(cutoffLabel, new Point(labelX, labelY));
         }
 
         // Reference Marker 3: 16-Bit Dither Floor — Neutral.80, 1.2px, dash-dot {6, 2, 2, 2}
@@ -245,15 +288,16 @@ public class SpekSpectrumControl : FrameworkElement
             double yDither = topMargin + ((maxDb - ditherDb) / dbRange) * plotHeight;
             dc.DrawLine(ditherPen, new Point(leftMargin, yDither), new Point(leftMargin + plotWidth, yDither));
 
+            string ditherNum = ditherDb.ToString("F1", culture);
             string ditherText = isEn
-                ? $"16-Bit Dither Floor ({ditherDb:F1} dBFS)"
-                : $"Lantai Dither 16-Bit ({ditherDb:F1} dBFS)";
+                ? $"16-Bit Dither Floor ({ditherNum} dBFS)"
+                : $"Lantai Dither 16-Bit ({ditherNum} dBFS)";
             var ditherLabel = new FormattedText(
                 ditherText,
-                CultureInfo.InvariantCulture,
+                culture,
                 FlowDirection.LeftToRight,
                 LabelTypeface,
-                9.5,
+                10.5,
                 ditherMarkerBrush,
                 dpi);
 
@@ -296,6 +340,44 @@ public class SpekSpectrumControl : FrameworkElement
 
         dc.PushClip(new RectangleGeometry(plotRect, 8, 8));
         dc.DrawGeometry(fillBrush, curvePen, streamGeometry);
+
+        // Hover crosshair + sampled kHz · dBFS readout pill
+        if (_hoverPoint.HasValue && plotRect.Contains(_hoverPoint.Value))
+        {
+            double hoverX = Math.Clamp(_hoverPoint.Value.X, leftMargin, leftMargin + plotWidth);
+            double freqHz = ((hoverX - leftMargin) / plotWidth) * maxFreqHz;
+            int binIdx = Math.Clamp((int)Math.Round(freqHz / binResHz), 0, binCount - 1);
+            double sampledDb = Math.Clamp(bins[binIdx], minDb, maxDb);
+            double curveY = topMargin + ((maxDb - sampledDb) / dbRange) * plotHeight;
+
+            dc.DrawLine(crosshairPen, new Point(hoverX, topMargin), new Point(hoverX, topMargin + plotHeight));
+            dc.DrawLine(crosshairPen, new Point(leftMargin, curveY), new Point(leftMargin + plotWidth, curveY));
+            dc.DrawEllipse(peakBrush, new Pen(bgBrush, 1.5), new Point(hoverX, curveY), 4.0, 4.0);
+
+            string readoutTextStr = $"{(freqHz / 1000.0).ToString("F1", culture)} kHz · {sampledDb.ToString("F1", culture)} dBFS";
+            var readout = new FormattedText(
+                readoutTextStr,
+                culture,
+                FlowDirection.LeftToRight,
+                AxisTypeface,
+                10.5,
+                peakBrush,
+                dpi);
+
+            double pillW = readout.Width + 14.0;
+            double pillH = readout.Height + 8.0;
+            double pillX = hoverX + 10.0;
+            if (pillX + pillW > plotRect.Right - 6.0)
+            {
+                pillX = hoverX - pillW - 10.0;
+            }
+            pillX = Math.Clamp(pillX, plotRect.Left + 6.0, plotRect.Right - pillW - 6.0);
+            double pillY = Math.Clamp(curveY - pillH - 8.0, plotRect.Top + 6.0, plotRect.Bottom - pillH - 6.0);
+
+            dc.DrawRoundedRectangle(badgeBgBrush, null, new Rect(pillX, pillY, pillW, pillH), 4.0, 4.0);
+            dc.DrawText(readout, new Point(pillX + 7.0, pillY + 4.0));
+        }
+
         dc.Pop();
     }
 }

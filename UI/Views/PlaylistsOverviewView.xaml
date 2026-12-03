@@ -119,7 +119,11 @@
                               HorizontalAlignment="Stretch"
                               Background="Transparent"
                               Cursor="Hand"
+                              Focusable="True"
+                              FocusVisualStyle="{StaticResource Style.FocusVisual.Monochrome}"
+                              AutomationProperties.Name="{Binding Playlist.Name}"
                               Tag="{Binding DataContext, ElementName=Root}"
+                              KeyDown="PlaylistTile_KeyDown"
                               MouseLeftButtonUp="PlaylistTile_MouseLeftButtonUp">
                             <Grid.ContextMenu>
                                 <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
@@ -164,14 +168,46 @@
 
                                 <Border x:Name="ArtFrame"
                                         CornerRadius="{StaticResource Radius.Card}"
-                                        RenderOptions.BitmapScalingMode="Linear">
+                                        RenderOptions.BitmapScalingMode="Linear"
+                                        Visibility="{Binding HasFourArtworkMosaic, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverse}">
                                     <Border.Background>
                                         <ImageBrush Stretch="UniformToFill"
                                                     ImageSource="{Binding CoverArtCacheKey, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
                                     </Border.Background>
                                 </Border>
 
-                                <!-- Hover Overlay -->
+                                <!-- 2x2 Mosaic when 4 distinct artworks exist -->
+                                <UniformGrid x:Name="ArtMosaic"
+                                             Columns="2"
+                                             Rows="2"
+                                             Visibility="{Binding HasFourArtworkMosaic, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <Border CornerRadius="8,0,0,0" Margin="0,0,0.5,0.5" RenderOptions.BitmapScalingMode="Linear">
+                                        <Border.Background>
+                                            <ImageBrush Stretch="UniformToFill"
+                                                        ImageSource="{Binding MosaicKey0, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
+                                        </Border.Background>
+                                    </Border>
+                                    <Border CornerRadius="0,8,0,0" Margin="0.5,0,0,0.5" RenderOptions.BitmapScalingMode="Linear">
+                                        <Border.Background>
+                                            <ImageBrush Stretch="UniformToFill"
+                                                        ImageSource="{Binding MosaicKey1, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
+                                        </Border.Background>
+                                    </Border>
+                                    <Border CornerRadius="0,0,0,8" Margin="0,0.5,0.5,0" RenderOptions.BitmapScalingMode="Linear">
+                                        <Border.Background>
+                                            <ImageBrush Stretch="UniformToFill"
+                                                        ImageSource="{Binding MosaicKey2, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
+                                        </Border.Background>
+                                    </Border>
+                                    <Border CornerRadius="0,0,8,0" Margin="0.5,0.5,0,0" RenderOptions.BitmapScalingMode="Linear">
+                                        <Border.Background>
+                                            <ImageBrush Stretch="UniformToFill"
+                                                        ImageSource="{Binding MosaicKey3, Converter={StaticResource CoverArtConverter}, ConverterParameter=Grid}" />
+                                        </Border.Background>
+                                    </Border>
+                                </UniformGrid>
+
+                                <!-- Hover / Focus Overlay -->
                                 <Border x:Name="HoverOverlay"
                                         CornerRadius="{StaticResource Radius.Card}"
                                         Background="{StaticResource Brush.Overlay.ArtworkScrim}"
@@ -183,6 +219,7 @@
                                                 Style="{StaticResource Style.Button.RoundPlay}"
                                                 Command="{Binding DataContext.PlaySavedPlaylistCommand, ElementName=Root}"
                                                 CommandParameter="{Binding}"
+                                                AutomationProperties.Name="{DynamicResource Str_Hover_PlayTrack}"
                                                 ToolTip="Play Playlist">
                                             <Path Width="11" Height="12" Margin="2,0,0,0" Stretch="Uniform"
                                                   Fill="{StaticResource Brush.Icon.OnWhite}"
@@ -195,12 +232,13 @@
                                                 Cursor="Hand"
                                                 FocusVisualStyle="{StaticResource Style.FocusVisual.Monochrome}"
                                                 Click="MoreButton_Click"
-                                                ToolTip="More Options">
+                                                AutomationProperties.Name="{DynamicResource Str_Hover_MoreOptions}"
+                                                ToolTip="{DynamicResource Str_Hover_MoreOptions}">
                                             <Button.Template>
                                                 <ControlTemplate TargetType="Button">
                                                     <Border x:Name="MoreBd"
                                                             CornerRadius="16"
-                                                            Background="{StaticResource Brush.Surface}">
+                                                            Background="{StaticResource Brush.Overlay.ArtworkBadgeBg}">
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                             <Ellipse Width="3" Height="3" Fill="{StaticResource Brush.Icon.Active}" Margin="1,0" />
                                                             <Ellipse Width="3" Height="3" Fill="{StaticResource Brush.Icon.Active}" Margin="1,0" />
@@ -209,7 +247,7 @@
                                                     </Border>
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="MoreBd" Property="Background" Value="{StaticResource Brush.Hover.Elevated}" />
+                                                            <Setter TargetName="MoreBd" Property="Background" Value="{StaticResource Brush.Elevated}" />
                                                         </Trigger>
                                                     </ControlTemplate.Triggers>
                                                 </ControlTemplate>
@@ -223,14 +261,21 @@
                                 <TextBlock Text="{Binding Playlist.Name}"
                                            Style="{StaticResource Text.BodyEmph}"
                                            Foreground="{StaticResource Brush.Text.Primary}" />
-                                <TextBlock Text="{Binding Playlist.SummaryText}"
+                                <TextBlock Text="{Binding MetadataSummaryText}"
                                            Style="{StaticResource Text.Callout}"
+                                           Foreground="{StaticResource Brush.Text.Secondary}"
+                                           Margin="0,2,0,0" />
+                                <TextBlock Text="{Binding CreatedDateLabel}"
+                                           Style="{StaticResource Text.Footnote}"
                                            Foreground="{StaticResource Brush.Text.Tertiary}"
                                            Margin="0,2,0,0" />
                             </StackPanel>
                         </Grid>
                         <DataTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HoverOverlay" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
                                 <Setter TargetName="HoverOverlay" Property="Opacity" Value="1" />
                             </Trigger>
                         </DataTemplate.Triggers>

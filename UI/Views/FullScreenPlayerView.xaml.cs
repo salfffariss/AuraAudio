@@ -176,8 +176,9 @@ public partial class FullScreenPlayerView : UserControl
         double p = Math.Clamp(progress, 0.0, 1.0);
         _lyricsSplitProgress = p;
 
+        double targetGap = ActualWidth >= 1400.0 ? 64.0 : (ActualWidth >= 1200.0 ? 48.0 : 36.0);
         ColLeftPad.Width = new GridLength(2.0 - 1.4 * p, GridUnitType.Star);
-        ColMiddleGap.Width = new GridLength(Math.Round(36.0 * p), GridUnitType.Pixel);
+        ColMiddleGap.Width = new GridLength(Math.Round(targetGap * p), GridUnitType.Pixel);
         ColLyrics.Width = new GridLength(2.2 * p, GridUnitType.Star);
         ColRightPad.Width = new GridLength(2.0 - 1.4 * p, GridUnitType.Star);
 
@@ -205,6 +206,10 @@ public partial class FullScreenPlayerView : UserControl
         {
             ArtworkSize = targetSize;
         }
+
+        double targetGap = ActualWidth >= 1400.0 ? 64.0 : (ActualWidth >= 1200.0 ? 48.0 : 36.0);
+        ColMiddleGap.Width = new GridLength(Math.Round(targetGap * _lyricsSplitProgress), GridUnitType.Pixel);
+        LyricsStageHost.MaxWidth = Math.Clamp(ActualWidth * 0.48, 560.0, 760.0);
     }
 
     public void PlayEntranceAnimation()
@@ -271,8 +276,11 @@ public partial class FullScreenPlayerView : UserControl
 
     private void FullScreenScrubber_DragCompleted(object sender, DragCompletedEventArgs e)
     {
-        _isDraggingScrubber = false;
-        if (DataContext is MainViewModel vm) vm.OnSliderDragCompleted(FullScreenScrubber.Value);
+        if (_isDraggingScrubber)
+        {
+            _isDraggingScrubber = false;
+            if (DataContext is MainViewModel vm) vm.OnSliderDragCompleted(FullScreenScrubber.Value);
+        }
     }
 
     private void FullScreenScrubber_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
